@@ -9,21 +9,26 @@
 ########################################
 #
 #    ArenaBotStats.Enable
-#        Description: Enable the module. While enabled, playerbots (not human players and not
-#                     SelfBots) get the bonuses below while they are inside an arena. Bonuses are
-#                     added on top of their gear; the gear itself is never changed.
+#        Description: Enable the module. While enabled, level 80 playerbots (not human players and
+#                     not SelfBots) are topped up inside an arena to the stats of the PvP season set
+#                     below. Bonuses are added on top of their gear and removed when they leave; the
+#                     gear itself is never changed.
 #        Default:     1 - Enabled
 #                     0 - Disabled
 #
+#    ArenaBotStats.Season
+#        Description: Which WotLK arena season's gear the bots are brought up to. Each bot gets
+#                     the resilience, stamina and attack power (melee, hunters) or spell power
+#                     (casters, healers) of that season's full kit for its class and talent spec,
+#                     minus what its own gear already gives. A bot whose gear is already at or
+#                     above the season gets nothing for that stat.
+#        Default:     6 - Wrathful Gladiator (Season 8)
+#                     1 - Savage Gladiator (Season 5, honor)
+#                     2 - Hateful Gladiator (Season 5)
+#                     3 - Deadly Gladiator (Season 5)
+#                     4 - Furious Gladiator (Season 6)
+#                     5 - Relentless Gladiator (Season 7)
+#
 
 ArenaBotStats.Enable = 1
-
-#
-#    ArenaBotStats.Resilience.Bonus
-#        Description: Flat resilience rating added to a bot when it enters an arena and removed
-#                     when it leaves. Works like resilience rating on an item.
-#                     (At level 80, about 94.3 rating = 1% crit-taken reduction.)
-#        Default:     700
-#
-
-ArenaBotStats.Resilience.Bonus = 700
+ArenaBotStats.Season = 6
