@@ -9,9 +9,21 @@
 ########################################
 #
 #    ArenaBotStats.Enable
-#        Description: Enable the module (adds stats to bots without changing their gear).
-#        Default:     0 - Disabled
-#                     1 - Enabled
+#        Description: Enable the module. While enabled, playerbots (not human players and not
+#                     SelfBots) get the bonuses below while they are inside an arena. Bonuses are
+#                     added on top of their gear; the gear itself is never changed.
+#        Default:     1 - Enabled
+#                     0 - Disabled
 #
 
-ArenaBotStats.Enable = 0
+ArenaBotStats.Enable = 1
+
+#
+#    ArenaBotStats.Resilience.Bonus
+#        Description: Flat resilience rating added to a bot when it enters an arena and removed
+#                     when it leaves. Works like resilience rating on an item.
+#                     (At level 80, about 94.3 rating = 1% crit-taken reduction.)
+#        Default:     700
+#
+
+ArenaBotStats.Resilience.Bonus = 700
