@@ -104,4 +104,4 @@ headers and calls its functions to tell bots apart from real players.
 
 ## License
 
-Released under the MIT License (see `LICENSE`).
+GNU GPL v2 or later, the same as AzerothCore and mod-playerbots. See [LICENSE](LICENSE).

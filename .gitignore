@@ -46,3 +46,9 @@ local.properties
 .loadpath
 .project
 .cproject
+
+#
+# Python
+#
+__pycache__/
+*.pyc

@@ -1,5 +1,6 @@
 #
-# Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
+# This file is part of the mod-arena-bot-stats module for AzerothCore. Released under GNU GPL v2 license,
+# redistribute/modify under version 2 of the License, or (at your option) any later version.
 #
 
 [worldserver]
