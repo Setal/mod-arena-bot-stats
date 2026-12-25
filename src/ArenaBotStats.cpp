@@ -6,6 +6,8 @@
 #include "AiFactory.h"
 #include "ArenaBotStatsDefs.h"
 #include "ArenaBotStatsTargets.h"
+#include "ArenaTeam.h"
+#include "ArenaTeamMgr.h"
 #include "Battleground.h"
 #include "ConfigValueCache.h"
 #include "DBCStores.h"
@@ -18,6 +20,7 @@
 #include "StringFormat.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <string>
 
@@ -27,11 +30,15 @@ enum class ArenaBotStatsConfig
 {
     ENABLED,
     SEASON,
+    RATING_SCALING,
 
     NUM_CONFIGS,
 };
 
-constexpr uint32 DefaultSeasonConfig = 6; // Wrathful
+constexpr uint32 DefaultSeasonConfig = 5; // Relentless
+
+// Arena team ratings at which rating scaling adds one more tier to the configured season.
+constexpr std::array<uint32, 3> RatingTierThresholds = { 1000, 1500, 2000 };
 
 class ArenaBotStatsConfigData : public ConfigValueCache<ArenaBotStatsConfig>
 {
@@ -44,6 +51,7 @@ public:
         SetConfigValue<uint32>(ArenaBotStatsConfig::SEASON, "ArenaBotStats.Season", DefaultSeasonConfig,
             Reloadable::Yes, [](uint32 const& value) { return value >= 1 && value <= uint32(Season::Count); },
             "between 1 (Savage) and 8 (Wrathful++)");
+        SetConfigValue<bool>(ArenaBotStatsConfig::RATING_SCALING, "ArenaBotStats.RatingScaling", false);
     }
 };
 
@@ -427,7 +435,21 @@ namespace
         return text.empty() ? "none" : text;
     }
 
-    void AddArenaBonus(Player* player)
+    // Rating of the arena team the bot fights for in this match. 0 without one (skirmish, disbanded team).
+    uint32 GetArenaTeamRating(Battleground const* bg, Player const* player)
+    {
+        ArenaTeam const* team = sArenaTeamMgr->GetArenaTeamById(bg->GetArenaTeamIdForTeam(player->GetBgTeamId()));
+        return team ? team->GetRating() : 0;
+    }
+
+    // Tiers the rating adds to the configured season: one per threshold reached.
+    uint32 GetRatingTierBonus(uint32 rating)
+    {
+        return uint32(std::count_if(RatingTierThresholds.begin(), RatingTierThresholds.end(),
+            [rating](uint32 threshold) { return rating >= threshold; }));
+    }
+
+    void AddArenaBonus(Battleground const* bg, Player* player)
     {
         if (player->GetLevel() != TierLevel)
             return;
@@ -436,9 +458,14 @@ namespace
         if (player->CustomData.Get<ArenaBotStatsBonus>(BonusDataKey))
             return;
 
-        uint32 const season = sArenaBotStatsConfig.GetConfigValue<uint32>(ArenaBotStatsConfig::SEASON) - 1;
+        uint32 const baseSeason = sArenaBotStatsConfig.GetConfigValue<uint32>(ArenaBotStatsConfig::SEASON);
+        bool const scaling = sArenaBotStatsConfig.GetConfigValue<bool>(ArenaBotStatsConfig::RATING_SCALING);
+        uint32 const rating = scaling ? GetArenaTeamRating(bg, player) : 0;
+
+        // Config seasons are 1-based. Past the last tier, the highest one is used.
+        uint32 const season = std::min(baseSeason + GetRatingTierBonus(rating), uint32(Season::Count));
         Spec const spec = GetSpec(player);
-        SpecTarget const& target = TierTargets[season][std::size_t(spec)];
+        SpecTarget const& target = TierTargets[season - 1][std::size_t(spec)];
         StatArray const gear = GetEquippedGearStats(player);
 
         // Top up each stat of the season's kit separately; gear already at or above it gets nothing for that
@@ -452,8 +479,9 @@ namespace
             any = any || bonus[stat.Type];
         }
 
-        LOG_DEBUG("module", "mod-arena-bot-stats: bot {} spec {} season {} gear [{}] bonus [{}]", player->GetName(),
-            uint32(spec), season + 1, FormatStats(gear), FormatStats(bonus));
+        LOG_DEBUG("module", "mod-arena-bot-stats: bot {} spec {} season {} (base {}, scaling {}, team rating {})"
+            " gear [{}] bonus [{}]", player->GetName(), uint32(spec), season, baseSeason, scaling ? "on" : "off",
+            rating, FormatStats(gear), FormatStats(bonus));
 
         if (!any)
             return;
@@ -501,7 +529,7 @@ public:
         if (!bg || !bg->isArena() || !IsEligibleBot(player))
             return;
 
-        AddArenaBonus(player);
+        AddArenaBonus(bg, player);
     }
 
     void OnBattlegroundRemovePlayerAtLeave(Battleground* /*bg*/, Player* player) override

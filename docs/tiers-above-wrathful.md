@@ -5,6 +5,10 @@
 Wrathful stats are not hard enough. This page records how their numbers were
 worked out and what was decided.
 
+With `ArenaBotStats.RatingScaling` enabled, highly rated bot teams can reach
+these tiers from a lower configured season too. See
+[rating-scaling.md](rating-scaling.md).
+
 ## What the data shows
 
 Kit totals from Relentless to Wrathful, measured from `item_template` with
@@ -34,7 +38,7 @@ two steps, compounded.
 | Decision | Why | Not chosen |
 | --- | --- | --- |
 | Two tiers above Wrathful | Room for a harder challenge, in two sizes | One tier only, as first planned |
-| The default stays `6` (Wrathful) | The imaginary tiers are opt-in and only mentioned in the documentation | - |
+| The default is `5` (Relentless) | One tier below the last real season, so rating scaling has room to add tiers. The imaginary tiers stay opt-in: they need a higher season or rating scaling | `6` (Wrathful), the default before rating scaling |
 | +20% per step | Same size as the last real season step | +10% / +20%, +30% / +60% |
 | Every stat grows | The tiers behave like real new seasons | All except resilience; offense only |
 | Armor grows by 7% per step | Its real rate, about a third of the other stats | The same 20% as the rest |

@@ -10,6 +10,10 @@ an arena, it is topped up to the stats a full PvP kit of that season gives its
 class and spec. The bonus is removed as soon as it leaves. Human players,
 including SelfBots, are never touched.
 
+Optionally, the season also rises with the rating of the bot's arena team, so
+climbing the ladder means facing stronger bots. See
+[Rating scaling](#rating-scaling).
+
 ## How the bonus is worked out
 
 - **Stats**: every stat the season's kit has, kept as it is on the items:
@@ -85,11 +89,30 @@ date.
 
 The work runs only when a bot enters or leaves an arena, never per tick.
 
+## Rating scaling
+
+Off by default. With `ArenaBotStats.RatingScaling = 1`, `ArenaBotStats.Season`
+becomes the starting point and the rating of the bot's own arena team adds to
+it:
+
+| Team rating | Season used |
+| --- | --- |
+| 0-999 | the configured one |
+| 1000-1499 | +1 |
+| 1500-1999 | +2 |
+| 2000 and up | +3 |
+
+The result never goes above `8` (Wrathful++). Skirmishes always use the
+configured season. The server's matchmaking settings decide how much of this
+players notice; those, examples and known limits are in
+[docs/rating-scaling.md](docs/rating-scaling.md).
+
 ## Imaginary tiers above Wrathful
 
 If bots in Wrathful stats are not hard enough, `ArenaBotStats.Season` also
 takes two tiers that never existed in the game. They are off by default: the
-default stays `6` (Wrathful).
+default is `5` (Relentless). [Rating scaling](#rating-scaling), when enabled,
+can also reach them from season `4` up.
 
 | Season | Name | Every stat except armor | Armor |
 | --- | --- | --- | --- |
@@ -156,7 +179,8 @@ headers and calls its functions to tell bots apart from real players.
 | Option | Default | Description |
 | --- | --- | --- |
 | `ArenaBotStats.Enable` | `1` | Enable the module. |
-| `ArenaBotStats.Season` | `6` | Season to emulate: `1` Savage, `2` Hateful, `3` Deadly, `4` Furious, `5` Relentless, `6` Wrathful. Imaginary, above Wrathful: `7` Wrathful+, `8` Wrathful++. |
+| `ArenaBotStats.Season` | `5` | Season to emulate: `1` Savage, `2` Hateful, `3` Deadly, `4` Furious, `5` Relentless, `6` Wrathful. Imaginary, above Wrathful: `7` Wrathful+, `8` Wrathful++. |
+| `ArenaBotStats.RatingScaling` | `0` | Add up to 3 seasons by the rating of the bot's arena team. `0` gives every bot the season above, whatever its rating. |
 
 ## License
 

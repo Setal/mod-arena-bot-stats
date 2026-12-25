@@ -27,15 +27,29 @@
 #                     already at or above the season gets nothing for that stat.
 #                     7 and 8 are imaginary tiers above Wrathful, for a harder challenge. No such
 #                     gear exists in the game: they are the Wrathful kit with raised stats.
-#        Default:     6 - Wrathful Gladiator (Season 8)
+#        Default:     5 - Relentless Gladiator (Season 7)
 #                     1 - Savage Gladiator (Season 5, honor)
 #                     2 - Hateful Gladiator (Season 5)
 #                     3 - Deadly Gladiator (Season 5)
 #                     4 - Furious Gladiator (Season 6)
-#                     5 - Relentless Gladiator (Season 7)
+#                     6 - Wrathful Gladiator (Season 8)
 #                     7 - Wrathful+  (imaginary: Wrathful stats +20%, armor +7%)
 #                     8 - Wrathful++ (imaginary: Wrathful stats +44%, armor +14%)
 #
+#    ArenaBotStats.RatingScaling
+#        Description: Raise the season by the rating of the bot's arena team, so higher rated teams
+#                     are harder to beat. ArenaBotStats.Season is then the starting point:
+#                     rating    0 -  999: the season set above
+#                     rating 1000 - 1499: 1 season higher
+#                     rating 1500 - 1999: 2 seasons higher
+#                     rating 2000+      : 3 seasons higher
+#                     The result never goes above 8 (Wrathful++), but it does reach the imaginary
+#                     tiers 7 and 8 if the season above is 4 or higher. With season 3, bots end at
+#                     Wrathful. Skirmishes have no rating and always use the season set above.
+#        Default:     0 - Disabled (all bots get the season set above, whatever their rating)
+#                     1 - Enabled
+#
 
 ArenaBotStats.Enable = 1
-ArenaBotStats.Season = 6
+ArenaBotStats.Season = 5
+ArenaBotStats.RatingScaling = 0
