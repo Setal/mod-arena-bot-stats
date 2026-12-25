@@ -34,6 +34,9 @@ Rules, so the numbers can be checked:
   version, not the rating-gated one).
 - Savage has no offset pieces, neck, cloak or rings: those slots fall back to
   Hateful items.
+- Wrathful+ and Wrathful++ are imaginary tiers with no items of their own: the
+  Wrathful totals raised once and twice by the step between the last two real
+  seasons, 20% on every stat and 7% on armor.
 """
 
 import argparse
@@ -43,6 +46,16 @@ import sys
 
 SEASONS = ["Savage", "Hateful", "Deadly", "Furious", "Relentless", "Wrathful"]
 FALLBACK = {"Savage": "Hateful"}
+# Imaginary tiers above the last real season: enum name, display name, number
+# of growth steps on top of the Wrathful totals.
+IMAGINARY_BASE = "Wrathful"
+IMAGINARY = [("WrathfulPlus", "Wrathful+", 1),
+             ("WrathfulPlusPlus", "Wrathful++", 2)]
+# Growth per step in percent, as measured from Relentless to Wrathful.
+STAT_GROWTH = 20
+ARMOR_GROWTH = 7
+# Same order as enum class Season in src/ArenaBotStatsDefs.h.
+TIERS = SEASONS + [name for name, _, _ in IMAGINARY]
 MIN_ITEM_LEVEL = 187
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -386,6 +399,17 @@ def kit_totals(picks):
     return {k: v for k, v in total.items() if v}
 
 
+def grow(total, steps):
+    """Raise kit totals by a number of growth steps, rounded to nearest."""
+    grown = {}
+    for stat, value in total.items():
+        armor = stat in (STAT_ARMOR_BASE, STAT_ARMOR_BONUS)
+        factor = (100 + (ARMOR_GROWTH if armor else STAT_GROWTH)) ** steps
+        divisor = 100 ** steps
+        grown[stat] = (2 * value * factor + divisor) // (2 * divisor)
+    return grown
+
+
 def stat_label(stat):
     name = STAT_NAMES[stat]
     return name[len("ITEM_MOD_"):] if name.startswith("ITEM_MOD_") else name
@@ -393,11 +417,13 @@ def stat_label(stat):
 
 def report(results):
     out = []
-    for season in SEASONS:
+    for season in TIERS:
         for spec in SPECS:
             picks, total = results[season][spec[0]]
             out.append("-" * 78)
             out.append("%s %s" % (season, spec[0]))
+            if not picks:
+                out.append("  imaginary: raised %s totals" % IMAGINARY_BASE)
             for slot, it in picks:
                 out.append("  %-9s %6d  ilvl %3d  %s" % (
                     slot, it["entry"], it["level"], it["name"]))
@@ -424,8 +450,10 @@ def wrap_pairs(pairs, indent, width=120):
 def render_header(results):
     widest = 0
     body = []
-    for season in SEASONS:
-        body.append("        // " + season)
+    titles = {name: "%s (imaginary: raised %s totals)" % (title, IMAGINARY_BASE)
+              for name, title, _ in IMAGINARY}
+    for season in TIERS:
+        body.append("        // " + titles.get(season, season))
         body.append("        {{")
         for spec in SPECS:
             _, total = results[season][spec[0]]
@@ -464,10 +492,10 @@ def render_header(results):
         "    // Order the table was generated in; checked against the enums"
         " below.",
         "    constexpr std::array<Season, %d> GeneratedSeasonOrder ="
-        % len(SEASONS),
+        % len(TIERS),
         "    {",
     ]
-    lines += ["        Season::%s," % s for s in SEASONS]
+    lines += ["        Season::%s," % s for s in TIERS]
     lines += [
         "    };",
         "",
@@ -537,6 +565,10 @@ def main():
         for spec in SPECS:
             picks = kit_items(items, season, spec)
             results[season][spec[0]] = (picks, kit_totals(picks))
+    for name, _, steps in IMAGINARY:
+        results[name] = {
+            spec[0]: ([], grow(results[IMAGINARY_BASE][spec[0]][1], steps))
+            for spec in SPECS}
 
     header = render_header(results)
 

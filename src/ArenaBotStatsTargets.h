@@ -14,7 +14,7 @@
 namespace ArenaBotStats
 {
     // Order the table was generated in; checked against the enums below.
-    constexpr std::array<Season, 6> GeneratedSeasonOrder =
+    constexpr std::array<Season, 8> GeneratedSeasonOrder =
     {
         Season::Savage,
         Season::Hateful,
@@ -22,6 +22,8 @@ namespace ArenaBotStats
         Season::Furious,
         Season::Relentless,
         Season::Wrathful,
+        Season::WrathfulPlus,
+        Season::WrathfulPlusPlus,
     };
 
     constexpr std::array<Spec, 18> GeneratedSpecOrder =
@@ -732,6 +734,228 @@ namespace ArenaBotStats
                 { ITEM_MOD_INTELLECT, 871 }, { ITEM_MOD_STAMINA, 1956 }, { ITEM_MOD_HIT_RATING, 241 },
                 { ITEM_MOD_CRIT_RATING, 772 }, { ITEM_MOD_RESILIENCE_RATING, 1111 }, { ITEM_MOD_SPELL_POWER, 2421 },
                 { ITEM_MOD_SPELL_PENETRATION, 43 }, { STAT_ARMOR_BASE, 2240 },
+            }}, 8 },
+        }},
+        // Wrathful+ (imaginary: raised Wrathful totals)
+        {{
+            // WarriorDps
+            { {{
+                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 3018 }, { ITEM_MOD_HIT_RATING, 144 },
+                { ITEM_MOD_CRIT_RATING, 1078 }, { ITEM_MOD_RESILIENCE_RATING, 1298 }, { ITEM_MOD_ATTACK_POWER, 1380 },
+                { STAT_ARMOR_BASE, 16666 },
+            }}, 7 },
+            // WarriorProt
+            { {{
+                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 3068 }, { ITEM_MOD_HIT_RATING, 144 },
+                { ITEM_MOD_CRIT_RATING, 1013 }, { ITEM_MOD_RESILIENCE_RATING, 1388 }, { ITEM_MOD_ATTACK_POWER, 1139 },
+                { STAT_ARMOR_BASE, 26351 },
+            }}, 7 },
+            // DeathKnight
+            { {{
+                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 2926 }, { ITEM_MOD_HIT_RATING, 144 },
+                { ITEM_MOD_CRIT_RATING, 1037 }, { ITEM_MOD_RESILIENCE_RATING, 1258 }, { ITEM_MOD_ATTACK_POWER, 1258 },
+                { STAT_ARMOR_BASE, 16666 },
+            }}, 7 },
+            // PaladinRet
+            { {{
+                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 2926 }, { ITEM_MOD_HIT_RATING, 144 },
+                { ITEM_MOD_CRIT_RATING, 1037 }, { ITEM_MOD_RESILIENCE_RATING, 1258 }, { ITEM_MOD_ATTACK_POWER, 1258 },
+                { STAT_ARMOR_BASE, 16666 },
+            }}, 7 },
+            // PaladinProt
+            { {{
+                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 2976 }, { ITEM_MOD_HIT_RATING, 144 },
+                { ITEM_MOD_CRIT_RATING, 972 }, { ITEM_MOD_RESILIENCE_RATING, 1348 }, { ITEM_MOD_ATTACK_POWER, 1016 },
+                { STAT_ARMOR_BASE, 26351 },
+            }}, 7 },
+            // PaladinHoly
+            { {{
+                { ITEM_MOD_INTELLECT, 1018 }, { ITEM_MOD_STAMINA, 2238 }, { ITEM_MOD_CRIT_RATING, 682 },
+                { ITEM_MOD_RESILIENCE_RATING, 1284 }, { ITEM_MOD_MANA_REGENERATION, 263 },
+                { ITEM_MOD_SPELL_POWER, 2963 }, { STAT_ARMOR_BASE, 26351 },
+            }}, 7 },
+            // Rogue
+            { {{
+                { ITEM_MOD_AGILITY, 1220 }, { ITEM_MOD_STAMINA, 2497 }, { ITEM_MOD_HIT_RATING, 144 },
+                { ITEM_MOD_CRIT_RATING, 1058 }, { ITEM_MOD_RESILIENCE_RATING, 1298 }, { ITEM_MOD_ATTACK_POWER, 2626 },
+                { STAT_ARMOR_BASE, 4339 },
+            }}, 7 },
+            // Hunter
+            { {{
+                { ITEM_MOD_AGILITY, 878 }, { ITEM_MOD_INTELLECT, 668 }, { ITEM_MOD_STAMINA, 2539 },
+                { ITEM_MOD_HIT_RATING, 144 }, { ITEM_MOD_CRIT_RATING, 1078 }, { ITEM_MOD_RESILIENCE_RATING, 1298 },
+                { ITEM_MOD_ATTACK_POWER, 2952 }, { STAT_ARMOR_BASE, 9409 }, { STAT_ARMOR_BONUS, 54 },
+            }}, 9 },
+            // ShamanEle
+            { {{
+                { ITEM_MOD_INTELLECT, 1018 }, { ITEM_MOD_STAMINA, 2233 }, { ITEM_MOD_HIT_RATING, 144 },
+                { ITEM_MOD_CRIT_RATING, 1063 }, { ITEM_MOD_RESILIENCE_RATING, 1284 }, { ITEM_MOD_SPELL_POWER, 2963 },
+                { STAT_ARMOR_BASE, 19093 },
+            }}, 7 },
+            // ShamanEnh
+            { {{
+                { ITEM_MOD_AGILITY, 878 }, { ITEM_MOD_INTELLECT, 668 }, { ITEM_MOD_STAMINA, 2405 },
+                { ITEM_MOD_HIT_RATING, 144 }, { ITEM_MOD_CRIT_RATING, 1018 }, { ITEM_MOD_RESILIENCE_RATING, 1258 },
+                { ITEM_MOD_ATTACK_POWER, 2736 }, { STAT_ARMOR_BASE, 9409 },
+            }}, 8 },
+            // ShamanResto
+            { {{
+                { ITEM_MOD_INTELLECT, 1018 }, { ITEM_MOD_STAMINA, 2233 }, { ITEM_MOD_CRIT_RATING, 144 },
+                { ITEM_MOD_RESILIENCE_RATING, 1284 }, { ITEM_MOD_MANA_REGENERATION, 530 },
+                { ITEM_MOD_SPELL_POWER, 2963 }, { STAT_ARMOR_BASE, 19093 },
+            }}, 7 },
+            // DruidBalance
+            { {{
+                { ITEM_MOD_INTELLECT, 1014 }, { ITEM_MOD_STAMINA, 2278 }, { ITEM_MOD_HIT_RATING, 289 },
+                { ITEM_MOD_CRIT_RATING, 926 }, { ITEM_MOD_RESILIENCE_RATING, 1292 }, { ITEM_MOD_SPELL_POWER, 2833 },
+                { STAT_ARMOR_BASE, 4339 },
+            }}, 7 },
+            // DruidFeral
+            { {{
+                { ITEM_MOD_AGILITY, 1396 }, { ITEM_MOD_STAMINA, 2447 }, { ITEM_MOD_HIT_RATING, 144 },
+                { ITEM_MOD_CRIT_RATING, 1037 }, { ITEM_MOD_RESILIENCE_RATING, 1277 }, { ITEM_MOD_ATTACK_POWER, 2208 },
+                { STAT_ARMOR_BASE, 4339 },
+            }}, 7 },
+            // DruidResto
+            { {{
+                { ITEM_MOD_INTELLECT, 1014 }, { ITEM_MOD_SPIRIT, 1070 }, { ITEM_MOD_STAMINA, 2278 },
+                { ITEM_MOD_CRIT_RATING, 144 }, { ITEM_MOD_RESILIENCE_RATING, 1291 }, { ITEM_MOD_SPELL_POWER, 2833 },
+                { STAT_ARMOR_BASE, 4339 },
+            }}, 7 },
+            // PriestShadow
+            { {{
+                { ITEM_MOD_INTELLECT, 1045 }, { ITEM_MOD_STAMINA, 2347 }, { ITEM_MOD_HIT_RATING, 289 },
+                { ITEM_MOD_CRIT_RATING, 926 }, { ITEM_MOD_RESILIENCE_RATING, 1333 }, { ITEM_MOD_SPELL_POWER, 2905 },
+                { ITEM_MOD_SPELL_PENETRATION, 52 }, { STAT_ARMOR_BASE, 2397 },
+            }}, 8 },
+            // PriestHeal
+            { {{
+                { ITEM_MOD_INTELLECT, 1045 }, { ITEM_MOD_SPIRIT, 1111 }, { ITEM_MOD_STAMINA, 2347 },
+                { ITEM_MOD_CRIT_RATING, 144 }, { ITEM_MOD_RESILIENCE_RATING, 1332 }, { ITEM_MOD_SPELL_POWER, 2905 },
+                { STAT_ARMOR_BASE, 2397 },
+            }}, 7 },
+            // Mage
+            { {{
+                { ITEM_MOD_INTELLECT, 1045 }, { ITEM_MOD_STAMINA, 2347 }, { ITEM_MOD_HIT_RATING, 289 },
+                { ITEM_MOD_CRIT_RATING, 926 }, { ITEM_MOD_RESILIENCE_RATING, 1333 }, { ITEM_MOD_SPELL_POWER, 2905 },
+                { ITEM_MOD_SPELL_PENETRATION, 52 }, { STAT_ARMOR_BASE, 2397 },
+            }}, 8 },
+            // Warlock
+            { {{
+                { ITEM_MOD_INTELLECT, 1045 }, { ITEM_MOD_STAMINA, 2347 }, { ITEM_MOD_HIT_RATING, 289 },
+                { ITEM_MOD_CRIT_RATING, 926 }, { ITEM_MOD_RESILIENCE_RATING, 1333 }, { ITEM_MOD_SPELL_POWER, 2905 },
+                { ITEM_MOD_SPELL_PENETRATION, 52 }, { STAT_ARMOR_BASE, 2397 },
+            }}, 8 },
+        }},
+        // Wrathful++ (imaginary: raised Wrathful totals)
+        {{
+            // WarriorDps
+            { {{
+                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3622 }, { ITEM_MOD_HIT_RATING, 173 },
+                { ITEM_MOD_CRIT_RATING, 1293 }, { ITEM_MOD_RESILIENCE_RATING, 1558 }, { ITEM_MOD_ATTACK_POWER, 1656 },
+                { STAT_ARMOR_BASE, 17833 },
+            }}, 7 },
+            // WarriorProt
+            { {{
+                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3682 }, { ITEM_MOD_HIT_RATING, 173 },
+                { ITEM_MOD_CRIT_RATING, 1215 }, { ITEM_MOD_RESILIENCE_RATING, 1666 }, { ITEM_MOD_ATTACK_POWER, 1367 },
+                { STAT_ARMOR_BASE, 28195 },
+            }}, 7 },
+            // DeathKnight
+            { {{
+                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3511 }, { ITEM_MOD_HIT_RATING, 173 },
+                { ITEM_MOD_CRIT_RATING, 1244 }, { ITEM_MOD_RESILIENCE_RATING, 1509 }, { ITEM_MOD_ATTACK_POWER, 1509 },
+                { STAT_ARMOR_BASE, 17833 },
+            }}, 7 },
+            // PaladinRet
+            { {{
+                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3511 }, { ITEM_MOD_HIT_RATING, 173 },
+                { ITEM_MOD_CRIT_RATING, 1244 }, { ITEM_MOD_RESILIENCE_RATING, 1509 }, { ITEM_MOD_ATTACK_POWER, 1509 },
+                { STAT_ARMOR_BASE, 17833 },
+            }}, 7 },
+            // PaladinProt
+            { {{
+                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3571 }, { ITEM_MOD_HIT_RATING, 173 },
+                { ITEM_MOD_CRIT_RATING, 1166 }, { ITEM_MOD_RESILIENCE_RATING, 1617 }, { ITEM_MOD_ATTACK_POWER, 1220 },
+                { STAT_ARMOR_BASE, 28195 },
+            }}, 7 },
+            // PaladinHoly
+            { {{
+                { ITEM_MOD_INTELLECT, 1221 }, { ITEM_MOD_STAMINA, 2686 }, { ITEM_MOD_CRIT_RATING, 818 },
+                { ITEM_MOD_RESILIENCE_RATING, 1541 }, { ITEM_MOD_MANA_REGENERATION, 315 },
+                { ITEM_MOD_SPELL_POWER, 3555 }, { STAT_ARMOR_BASE, 28195 },
+            }}, 7 },
+            // Rogue
+            { {{
+                { ITEM_MOD_AGILITY, 1464 }, { ITEM_MOD_STAMINA, 2997 }, { ITEM_MOD_HIT_RATING, 173 },
+                { ITEM_MOD_CRIT_RATING, 1270 }, { ITEM_MOD_RESILIENCE_RATING, 1558 }, { ITEM_MOD_ATTACK_POWER, 3151 },
+                { STAT_ARMOR_BASE, 4643 },
+            }}, 7 },
+            // Hunter
+            { {{
+                { ITEM_MOD_AGILITY, 1054 }, { ITEM_MOD_INTELLECT, 802 }, { ITEM_MOD_STAMINA, 3047 },
+                { ITEM_MOD_HIT_RATING, 173 }, { ITEM_MOD_CRIT_RATING, 1293 }, { ITEM_MOD_RESILIENCE_RATING, 1558 },
+                { ITEM_MOD_ATTACK_POWER, 3542 }, { STAT_ARMOR_BASE, 10067 }, { STAT_ARMOR_BONUS, 57 },
+            }}, 9 },
+            // ShamanEle
+            { {{
+                { ITEM_MOD_INTELLECT, 1221 }, { ITEM_MOD_STAMINA, 2680 }, { ITEM_MOD_HIT_RATING, 173 },
+                { ITEM_MOD_CRIT_RATING, 1276 }, { ITEM_MOD_RESILIENCE_RATING, 1541 }, { ITEM_MOD_SPELL_POWER, 3555 },
+                { STAT_ARMOR_BASE, 20430 },
+            }}, 7 },
+            // ShamanEnh
+            { {{
+                { ITEM_MOD_AGILITY, 1054 }, { ITEM_MOD_INTELLECT, 802 }, { ITEM_MOD_STAMINA, 2886 },
+                { ITEM_MOD_HIT_RATING, 173 }, { ITEM_MOD_CRIT_RATING, 1221 }, { ITEM_MOD_RESILIENCE_RATING, 1509 },
+                { ITEM_MOD_ATTACK_POWER, 3283 }, { STAT_ARMOR_BASE, 10067 },
+            }}, 8 },
+            // ShamanResto
+            { {{
+                { ITEM_MOD_INTELLECT, 1221 }, { ITEM_MOD_STAMINA, 2680 }, { ITEM_MOD_CRIT_RATING, 173 },
+                { ITEM_MOD_RESILIENCE_RATING, 1541 }, { ITEM_MOD_MANA_REGENERATION, 636 },
+                { ITEM_MOD_SPELL_POWER, 3555 }, { STAT_ARMOR_BASE, 20430 },
+            }}, 7 },
+            // DruidBalance
+            { {{
+                { ITEM_MOD_INTELLECT, 1217 }, { ITEM_MOD_STAMINA, 2733 }, { ITEM_MOD_HIT_RATING, 347 },
+                { ITEM_MOD_CRIT_RATING, 1112 }, { ITEM_MOD_RESILIENCE_RATING, 1551 }, { ITEM_MOD_SPELL_POWER, 3400 },
+                { STAT_ARMOR_BASE, 4643 },
+            }}, 7 },
+            // DruidFeral
+            { {{
+                { ITEM_MOD_AGILITY, 1675 }, { ITEM_MOD_STAMINA, 2936 }, { ITEM_MOD_HIT_RATING, 173 },
+                { ITEM_MOD_CRIT_RATING, 1244 }, { ITEM_MOD_RESILIENCE_RATING, 1532 }, { ITEM_MOD_ATTACK_POWER, 2650 },
+                { STAT_ARMOR_BASE, 4643 },
+            }}, 7 },
+            // DruidResto
+            { {{
+                { ITEM_MOD_INTELLECT, 1217 }, { ITEM_MOD_SPIRIT, 1284 }, { ITEM_MOD_STAMINA, 2733 },
+                { ITEM_MOD_CRIT_RATING, 173 }, { ITEM_MOD_RESILIENCE_RATING, 1549 }, { ITEM_MOD_SPELL_POWER, 3400 },
+                { STAT_ARMOR_BASE, 4643 },
+            }}, 7 },
+            // PriestShadow
+            { {{
+                { ITEM_MOD_INTELLECT, 1254 }, { ITEM_MOD_STAMINA, 2817 }, { ITEM_MOD_HIT_RATING, 347 },
+                { ITEM_MOD_CRIT_RATING, 1112 }, { ITEM_MOD_RESILIENCE_RATING, 1600 }, { ITEM_MOD_SPELL_POWER, 3486 },
+                { ITEM_MOD_SPELL_PENETRATION, 62 }, { STAT_ARMOR_BASE, 2565 },
+            }}, 8 },
+            // PriestHeal
+            { {{
+                { ITEM_MOD_INTELLECT, 1254 }, { ITEM_MOD_SPIRIT, 1333 }, { ITEM_MOD_STAMINA, 2817 },
+                { ITEM_MOD_CRIT_RATING, 173 }, { ITEM_MOD_RESILIENCE_RATING, 1598 }, { ITEM_MOD_SPELL_POWER, 3486 },
+                { STAT_ARMOR_BASE, 2565 },
+            }}, 7 },
+            // Mage
+            { {{
+                { ITEM_MOD_INTELLECT, 1254 }, { ITEM_MOD_STAMINA, 2817 }, { ITEM_MOD_HIT_RATING, 347 },
+                { ITEM_MOD_CRIT_RATING, 1112 }, { ITEM_MOD_RESILIENCE_RATING, 1600 }, { ITEM_MOD_SPELL_POWER, 3486 },
+                { ITEM_MOD_SPELL_PENETRATION, 62 }, { STAT_ARMOR_BASE, 2565 },
+            }}, 8 },
+            // Warlock
+            { {{
+                { ITEM_MOD_INTELLECT, 1254 }, { ITEM_MOD_STAMINA, 2817 }, { ITEM_MOD_HIT_RATING, 347 },
+                { ITEM_MOD_CRIT_RATING, 1112 }, { ITEM_MOD_RESILIENCE_RATING, 1600 }, { ITEM_MOD_SPELL_POWER, 3486 },
+                { ITEM_MOD_SPELL_PENETRATION, 62 }, { STAT_ARMOR_BASE, 2565 },
             }}, 8 },
         }},
     }};

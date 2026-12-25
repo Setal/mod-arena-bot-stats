@@ -25,12 +25,16 @@
 #                     gives. The bonus is applied the same way equipped items are, so talents
 #                     and class stat conversions treat it like real gear. A bot whose gear is
 #                     already at or above the season gets nothing for that stat.
+#                     7 and 8 are imaginary tiers above Wrathful, for a harder challenge. No such
+#                     gear exists in the game: they are the Wrathful kit with raised stats.
 #        Default:     6 - Wrathful Gladiator (Season 8)
 #                     1 - Savage Gladiator (Season 5, honor)
 #                     2 - Hateful Gladiator (Season 5)
 #                     3 - Deadly Gladiator (Season 5)
 #                     4 - Furious Gladiator (Season 6)
 #                     5 - Relentless Gladiator (Season 7)
+#                     7 - Wrathful+  (imaginary: Wrathful stats +20%, armor +7%)
+#                     8 - Wrathful++ (imaginary: Wrathful stats +44%, armor +14%)
 #
 
 ArenaBotStats.Enable = 1

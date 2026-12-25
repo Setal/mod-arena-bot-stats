@@ -13,7 +13,7 @@
 #include <cstddef>
 
 // Types and limits shared by the logic (ArenaBotStats.cpp) and the generated table (ArenaBotStatsTargets.h).
-// No logic here. The order of Season and Spec must match the SEASONS and SPECS lists in apps/tier_targets.py:
+// No logic here. The order of Season and Spec must match the TIERS and SPECS lists in apps/tier_targets.py:
 // the generated header checks it at compile time.
 namespace ArenaBotStats
 {
@@ -26,6 +26,10 @@ namespace ArenaBotStats
         Furious,
         Relentless,
         Wrathful,
+
+        // Imaginary tiers for a harder challenge: the Wrathful kit with raised stats. No such items exist.
+        WrathfulPlus,
+        WrathfulPlusPlus,
 
         Count
     };

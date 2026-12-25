@@ -43,7 +43,7 @@ public:
         SetConfigValue<bool>(ArenaBotStatsConfig::ENABLED, "ArenaBotStats.Enable", true);
         SetConfigValue<uint32>(ArenaBotStatsConfig::SEASON, "ArenaBotStats.Season", DefaultSeasonConfig,
             Reloadable::Yes, [](uint32 const& value) { return value >= 1 && value <= uint32(Season::Count); },
-            "between 1 (Savage) and 6 (Wrathful)");
+            "between 1 (Savage) and 8 (Wrathful++)");
     }
 };
 

@@ -4,7 +4,8 @@ An [AzerothCore](https://www.azerothcore.org) module that grants extra stats to
 [playerbots](https://github.com/mod-playerbots/mod-playerbots) regardless of
 their gear, without changing the gear itself.
 
-You pick a WotLK arena season (Savage to Wrathful). When a level 80 bot enters
+You pick a WotLK arena season (Savage to Wrathful), or one of two imaginary
+tiers above Wrathful for a harder challenge. When a level 80 bot enters
 an arena, it is topped up to the stats a full PvP kit of that season gives its
 class and spec. The bonus is removed as soon as it leaves. Human players,
 including SelfBots, are never touched.
@@ -84,6 +85,26 @@ date.
 
 The work runs only when a bot enters or leaves an arena, never per tick.
 
+## Imaginary tiers above Wrathful
+
+If bots in Wrathful stats are not hard enough, `ArenaBotStats.Season` also
+takes two tiers that never existed in the game. They are off by default: the
+default stays `6` (Wrathful).
+
+| Season | Name | Every stat except armor | Armor |
+| --- | --- | --- | --- |
+| `7` | Wrathful+ | Wrathful +20% | Wrathful +7% |
+| `8` | Wrathful++ | Wrathful +44% | Wrathful +14% |
+
+Each tier is one more step of the size of the last real one: from Relentless
+to Wrathful almost every stat grew by about 20%, and armor by about 7%. The
+second tier applies the step twice. For example, an Arms Warrior's kit has 1017
+strength in Wrathful, 1220 in Wrathful+ and 1464 in Wrathful++.
+
+Everything else works as for the real seasons, including the top-up: a bot
+already in Wrathful gear gets only the difference. Human players cannot get
+gear like this, so they are at a real disadvantage in these tiers.
+
 ## Why stats above the season are not removed
 
 This is on purpose. The module only ever adds stats; it never lowers a bot to
@@ -107,7 +128,8 @@ up differently:
 - **Bots in weaker gear** are lifted on every stat, attack power and spell
   power included, until they reach the season's level.
 
-Parked ideas for later are in [docs/PLAN.md](docs/PLAN.md).
+How the imaginary tiers were worked out, and the decisions behind them, is in
+[docs/tiers-above-wrathful.md](docs/tiers-above-wrathful.md).
 
 ## Requirements
 
@@ -134,7 +156,7 @@ headers and calls its functions to tell bots apart from real players.
 | Option | Default | Description |
 | --- | --- | --- |
 | `ArenaBotStats.Enable` | `1` | Enable the module. |
-| `ArenaBotStats.Season` | `6` | Season to emulate: `1` Savage, `2` Hateful, `3` Deadly, `4` Furious, `5` Relentless, `6` Wrathful. |
+| `ArenaBotStats.Season` | `6` | Season to emulate: `1` Savage, `2` Hateful, `3` Deadly, `4` Furious, `5` Relentless, `6` Wrathful. Imaginary, above Wrathful: `7` Wrathful+, `8` Wrathful++. |
 
 ## License
 
