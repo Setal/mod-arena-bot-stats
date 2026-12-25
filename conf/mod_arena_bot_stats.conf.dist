@@ -18,11 +18,13 @@
 #                     0 - Disabled
 #
 #    ArenaBotStats.Season
-#        Description: Which WotLK arena season's gear the bots are brought up to. Each bot gets
-#                     the resilience, stamina and attack power (melee, hunters) or spell power
-#                     (casters, healers) of that season's full kit for its class and talent spec,
-#                     minus what its own gear already gives. A bot whose gear is already at or
-#                     above the season gets nothing for that stat.
+#        Description: Which WotLK arena season's gear the bots are brought up to. Each bot gets,
+#                     stat by stat, what that season's full PvP kit for its class and talent spec
+#                     gives (strength, agility, intellect, spirit, stamina, resilience, ratings,
+#                     attack power, spell power, armor, ...) minus what its own gear already
+#                     gives. The bonus is applied the same way equipped items are, so talents
+#                     and class stat conversions treat it like real gear. A bot whose gear is
+#                     already at or above the season gets nothing for that stat.
 #        Default:     6 - Wrathful Gladiator (Season 8)
 #                     1 - Savage Gladiator (Season 5, honor)
 #                     2 - Hateful Gladiator (Season 5)

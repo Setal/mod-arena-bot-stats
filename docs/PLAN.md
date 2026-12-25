@@ -26,6 +26,10 @@ Furious 226, Relentless 245, Wrathful 264), measured with
 
 ### Projection for one more +19 step (item level 283)
 
+Measured on the earlier four-number kits (AP-equivalent, before targets became
+per-stat and per-spec). The growth rate carries over; the exact numbers will
+be recomputed per stat by the script.
+
 | Kit | Wrathful res / sta / off | Projected res / sta / off |
 | --- | --- | --- |
 | PlateMelee | 1048 / 2438 / 3082 AP | 1277 / 2967 / 3788 AP |
@@ -40,19 +44,24 @@ Furious 226, Relentless 245, Wrathful 264), measured with
 
 ### Method
 
-For each kit and stat, fit `ln(stat) = a + b * itemLevel` by least squares over
-Hateful through Wrathful. Savage is left out: it shares item level 200 with
+For each spec and stat type (every ITEM_MOD in the table, and both armor
+parts), fit `ln(stat) = a + b * itemLevel` by least squares over Hateful
+through Wrathful. Savage is left out: it shares item level 200 with
 Hateful and borrows Hateful's offset pieces. Then evaluate the fit at item
-level 283. Kits with 0 for a stat stay 0.
+level 283. A stat type a spec does not have in every season (spell
+penetration, some hit and MP5) is not fitted: carry Wrathful's value, or 0.
 
 ### Implementation steps
 
-1. `apps/tier_targets.py`: add the fit and print the projected season as a 7th
-   block of `TierTargets`. Keep the fit in the script, so the numbers stay
-   reproducible and are not typed in by hand.
-2. `src/ArenaBotStats.cpp`: add `Projected` to `enum class Season`, raise the
-   config range check to 7, and paste the new table.
-3. `conf/mod_arena_bot_stats.conf.dist` and `README.md`: document
+1. `apps/tier_targets.py`: add the fit and emit the projected season as a 7th
+   block of `TierTargets` in the generated `src/ArenaBotStatsTargets.h`, plus
+   `Projected` in its `SEASONS` list. Keep the fit in the script, so the
+   numbers stay reproducible and are not typed in by hand.
+2. `src/ArenaBotStatsDefs.h`: add `Projected` to `enum class Season`. The
+   generated header checks that the two lists match.
+3. `src/ArenaBotStats.cpp`: raise the config range check text to 7 (the check
+   itself already uses `Season::Count`).
+4. `conf/mod_arena_bot_stats.conf.dist` and `README.md`: document
    `ArenaBotStats.Season = 7` with a name that makes clear it is not a real
    season, for example "Projected (ilvl 283)".
 

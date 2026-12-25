@@ -1,26 +1,43 @@
 #!/usr/bin/env python3
-"""Generate the TierTargets table of src/ArenaBotStats.cpp.
+"""Generate src/ArenaBotStatsTargets.h of mod-arena-bot-stats.
 
-Reads AzerothCore's item_template dump and, for every arena season and stat
-kit, sums the template stats of a full PvP honor kit: the 5-piece set, offset
-waist/feet/wrists, neck, cloak, two rings and weapons. Trinkets, gems,
-enchants and set bonuses are left out. Prints the C++ initializer to stdout.
+Reads AzerothCore's item_template dump and, for every arena season and spec,
+sums the raw template stats of a full PvP honor kit: the 5-piece set, offset
+waist/feet/wrists, neck, cloak, two rings, weapons and, where the class has
+one, a ranged weapon or shield. Every ITEM_MOD is kept as it is on the item
+(no strength/agility -> attack power conversion: the core does that when the
+bonus is applied), plus armor split into base and bonus armor the way
+Player::_ApplyItemBonuses splits it. Trinkets, relics, gems, enchants and set
+bonuses are left out.
+
+Writes the whole header (do not edit it by hand) and prints a review report:
+per season and spec, the item picked for every slot and the stat totals.
 
 Usage (from the AzerothCore root):
-    python modules/mod-arena-bot-stats/apps/tier_targets.py \
-        data/sql/base/db_world/item_template.sql
+    python modules/mod-arena-bot-stats/apps/tier_targets.py [item_template.sql]
+        [--out PATH] [--check]
+
+    item_template.sql  defaults to data/sql/base/db_world/item_template.sql
+    --out PATH         header to write, default src/ArenaBotStatsTargets.h of
+                       this module
+    --check            write nothing; exit 1 if the header on disk differs
+                       from what would be generated
 
 Rules, so the numbers can be checked:
-- Items are "<Season> Gladiator's ..." with item level >= 187, usable by the
-  kit's class (AllowableClass) and, for armor slots, of its armor type.
-- In each slot the lowest item level of that season is used (the honor
-  version, not the rating-gated one), then the best-scoring item for the kit.
+- Items are "<Season> Gladiator's ..." with item level >= 187, no level
+  scaling, and usable by the spec's class (AllowableClass).
+- The 5 set pieces are the spec's set ("Gladiator's <Set> ..."), all of the
+  same itemset.
+- Every other slot has an ordered list of name preferences (for example
+  Victory = hit before Triumph = crit for melee jewelry). The first preference
+  with a match wins; within it, the lowest item level of the season (the honor
+  version, not the rating-gated one).
 - Savage has no offset pieces, neck, cloak or rings: those slots fall back to
   Hateful items.
-- Attack power is "AP-equivalent": item AP plus strength and agility times
-  the kit's factors, the same factors as KitApFactors in the C++ file.
 """
 
+import argparse
+import os
 import re
 import sys
 
@@ -28,31 +45,174 @@ SEASONS = ["Savage", "Hateful", "Deadly", "Furious", "Relentless", "Wrathful"]
 FALLBACK = {"Savage": "Hateful"}
 MIN_ITEM_LEVEL = 187
 
-# ITEM_MOD_* stat types
-AGI, STR, STA, RES, AP, SP = 3, 4, 7, 35, 38, 45
+HERE = os.path.dirname(os.path.abspath(__file__))
+MODULE_ROOT = os.path.dirname(HERE)
+AC_ROOT = os.path.dirname(os.path.dirname(MODULE_ROOT))
+DEFAULT_INPUT = os.path.join(AC_ROOT, "data", "sql", "base", "db_world",
+                             "item_template.sql")
+DEFAULT_OUT = os.path.join(MODULE_ROOT, "src", "ArenaBotStatsTargets.h")
 
-CLOTH, LEATHER, MAIL, PLATE = 1, 2, 3, 4
+# Must match the limit in src/ArenaBotStatsDefs.h.
+MAX_TARGET_STATS = 16
 
-# Same order as enum class Kit in the C++ file.
-# name, class id used to pick items, armor subclass, weapon layout,
-# (strength, agility) AP factors, caster
-KITS = [
-    ("PlateMelee", 1, PLATE, "2h", (2, 0), False),
-    ("Rogue", 4, LEATHER, "dual", (1, 1), False),
-    ("EnhShaman", 7, MAIL, "dual", (1, 1), False),
-    ("FeralDruid", 11, LEATHER, "2h", (2, 1), False),
-    ("Hunter", 3, MAIL, "hunter", (0, 1), False),
-    ("ClothCaster", 8, CLOTH, "staff_wand", (0, 0), True),
-    ("LeatherCaster", 11, LEATHER, "staff", (0, 0), True),
-    ("MailCaster", 7, MAIL, "main_off", (0, 0), True),
-    ("PlateCaster", 2, PLATE, "main_off", (0, 0), True),
-]
+# ItemModType names (src/server/game/Entities/Item/ItemTemplate.h).
+ITEM_MODS = {
+    0: "ITEM_MOD_MANA", 1: "ITEM_MOD_HEALTH", 3: "ITEM_MOD_AGILITY",
+    4: "ITEM_MOD_STRENGTH", 5: "ITEM_MOD_INTELLECT", 6: "ITEM_MOD_SPIRIT",
+    7: "ITEM_MOD_STAMINA", 12: "ITEM_MOD_DEFENSE_SKILL_RATING",
+    13: "ITEM_MOD_DODGE_RATING", 14: "ITEM_MOD_PARRY_RATING",
+    15: "ITEM_MOD_BLOCK_RATING", 16: "ITEM_MOD_HIT_MELEE_RATING",
+    17: "ITEM_MOD_HIT_RANGED_RATING", 18: "ITEM_MOD_HIT_SPELL_RATING",
+    19: "ITEM_MOD_CRIT_MELEE_RATING", 20: "ITEM_MOD_CRIT_RANGED_RATING",
+    21: "ITEM_MOD_CRIT_SPELL_RATING", 22: "ITEM_MOD_HIT_TAKEN_MELEE_RATING",
+    23: "ITEM_MOD_HIT_TAKEN_RANGED_RATING",
+    24: "ITEM_MOD_HIT_TAKEN_SPELL_RATING",
+    25: "ITEM_MOD_CRIT_TAKEN_MELEE_RATING",
+    26: "ITEM_MOD_CRIT_TAKEN_RANGED_RATING",
+    27: "ITEM_MOD_CRIT_TAKEN_SPELL_RATING", 28: "ITEM_MOD_HASTE_MELEE_RATING",
+    29: "ITEM_MOD_HASTE_RANGED_RATING", 30: "ITEM_MOD_HASTE_SPELL_RATING",
+    31: "ITEM_MOD_HIT_RATING", 32: "ITEM_MOD_CRIT_RATING",
+    33: "ITEM_MOD_HIT_TAKEN_RATING", 34: "ITEM_MOD_CRIT_TAKEN_RATING",
+    35: "ITEM_MOD_RESILIENCE_RATING", 36: "ITEM_MOD_HASTE_RATING",
+    37: "ITEM_MOD_EXPERTISE_RATING", 38: "ITEM_MOD_ATTACK_POWER",
+    39: "ITEM_MOD_RANGED_ATTACK_POWER", 41: "ITEM_MOD_SPELL_HEALING_DONE",
+    42: "ITEM_MOD_SPELL_DAMAGE_DONE", 43: "ITEM_MOD_MANA_REGENERATION",
+    44: "ITEM_MOD_ARMOR_PENETRATION_RATING", 45: "ITEM_MOD_SPELL_POWER",
+    46: "ITEM_MOD_HEALTH_REGEN", 47: "ITEM_MOD_SPELL_PENETRATION",
+    48: "ITEM_MOD_BLOCK_VALUE",
+}
+# Folded like the core applies them: crit taken rating is resilience.
+ALIASES = {34: 35}
+MAX_ITEM_MOD = 49
+STAT_ARMOR_BASE = MAX_ITEM_MOD
+STAT_ARMOR_BONUS = MAX_ITEM_MOD + 1
+STAT_NAMES = dict(ITEM_MODS)
+STAT_NAMES[STAT_ARMOR_BASE] = "STAT_ARMOR_BASE"
+STAT_NAMES[STAT_ARMOR_BONUS] = "STAT_ARMOR_BONUS"
+SP = 45
 
-# InventoryType values per armor slot (chest has two: chest and robe)
-ARMOR_SLOTS = [
-    ("head", (1,)), ("shoulder", (3,)), ("chest", (5, 20)),
-    ("waist", (6,)), ("legs", (7,)), ("feet", (8,)),
-    ("wrist", (9,)), ("hands", (10,)),
+ITEM_CLASS_WEAPON, ITEM_CLASS_ARMOR = 2, 4
+CLOTH, LEATHER, MAIL, PLATE, SHIELD = 1, 2, 3, 4, 6
+BASE_ARMOR_SUBCLASSES = (CLOTH, LEATHER, MAIL, PLATE, SHIELD)
+
+# Weapon subclasses
+AXE, AXE2, BOW, GUN, MACE, MACE2, POLEARM, SWORD, SWORD2 = 0, 1, 2, 3, 4, 5, 6, 7, 8
+STAFF, FIST, DAGGER, THROWN, CROSSBOW, WAND = 10, 13, 15, 16, 18, 19
+
+WARRIOR, PALADIN, HUNTER, ROGUE, PRIEST, DK, SHAMAN, MAGE, WARLOCK, DRUID = (
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 11)
+
+# Set piece slots: InventoryType values (chest has two: chest and robe).
+SET_SLOTS = [("head", (1,)), ("shoulder", (3,)), ("chest", (5, 20)),
+             ("legs", (7,)), ("hands", (10,))]
+OFFSET_SLOTS = [("waist", (6,)), ("feet", (8,)), ("wrist", (9,))]
+
+
+def weapon(inv_types, subclasses, caster=None):
+    """Weapon slot predicate. caster True/False requires/forbids spell power."""
+    def match(it):
+        if it["class"] != ITEM_CLASS_WEAPON or it["inv"] not in inv_types:
+            return False
+        if it["subclass"] not in subclasses:
+            return False
+        if caster is not None and (SP in it["stats"]) != caster:
+            return False
+        return True
+    return match
+
+
+def shield(it):
+    return it["class"] == ITEM_CLASS_ARMOR and it["subclass"] == SHIELD
+
+
+TWO_HAND_PLATE = weapon((17,), (AXE2, MACE2, POLEARM, SWORD2))
+THROWN_WEAPON = weapon((25,), (THROWN,))
+MAIN_HAND = (13, 21)
+OFF_HAND = (13, 22)
+
+# Weapon layouts: (slot label, predicate, name preferences).
+LAYOUTS = {
+    "warrior_2h": [("two-hand", TWO_HAND_PLATE, None),
+                   ("thrown", THROWN_WEAPON, None)],
+    "warrior_shield": [
+        ("main hand", weapon(MAIN_HAND, (AXE, MACE, SWORD), False), None),
+        ("shield", shield, ["Shield Wall"]),
+        ("thrown", THROWN_WEAPON, None)],
+    "plate_2h": [("two-hand", TWO_HAND_PLATE, None)],
+    "paladin_shield": [
+        ("main hand", weapon(MAIN_HAND, (AXE, MACE, SWORD), False), None),
+        ("shield", shield, ["Shield Wall"])],
+    "paladin_holy": [
+        ("main hand", weapon(MAIN_HAND, (MACE,), True), ["Gavel"]),
+        ("shield", shield, ["Redoubt"])],
+    "rogue": [
+        ("main hand", weapon(MAIN_HAND, (DAGGER, SWORD, MACE, FIST), False),
+         None),
+        ("off hand", weapon(OFF_HAND, (DAGGER, SWORD, MACE, FIST), False),
+         None),
+        ("thrown", THROWN_WEAPON, None)],
+    "hunter": [
+        ("two-hand", weapon((17,), (AXE2, POLEARM, SWORD2)), None),
+        ("ranged", weapon((15, 26), (BOW, GUN, CROSSBOW)), None)],
+    "shaman_enh": [
+        ("main hand", weapon(MAIN_HAND, (AXE, MACE, FIST), False), None),
+        ("off hand", weapon(OFF_HAND, (AXE, MACE, FIST), False), None)],
+    "shaman_ele": [
+        ("main hand", weapon(MAIN_HAND, (MACE, DAGGER), True), ["Spellblade"]),
+        ("shield", shield, ["Barrier"])],
+    "shaman_resto": [
+        ("main hand", weapon(MAIN_HAND, (MACE, DAGGER), True), ["Gavel"]),
+        ("shield", shield, ["Redoubt"])],
+    "druid_feral": [("staff", weapon((17,), (STAFF,), False), None)],
+    "druid_balance": [("staff", weapon((17,), (STAFF,), True),
+                       ["Focus Staff"])],
+    "druid_resto": [("staff", weapon((17,), (STAFF,), True),
+                     ["Energy Staff"])],
+    # The Grimoire (spell penetration) needs main hand + off-hand; cloth DPS
+    # stays on staff + wand because the staff carries the hit rating.
+    "cloth_dps": [("staff", weapon((17,), (STAFF,), True), ["Focus Staff"]),
+                  ("wand", weapon((26,), (WAND,)), ["Piercing Touch"])],
+    "cloth_heal": [("staff", weapon((17,), (STAFF,), True),
+                    ["Energy Staff"]),
+                   ("wand", weapon((26,), (WAND,)), ["Baton of Light"])],
+}
+
+# Name preferences for the non-set slots, by role. Rings come in only two
+# variants per season (melee and caster, crit in some seasons and hit in
+# others), so healers wear the caster ring.
+MELEE = {"offset": ["Triumph"], "jewel": ["Victory", "Triumph"],
+         "ring": ["Victory", "Triumph"]}
+CASTER = {"offset": ["Dominance"], "jewel": ["Ascendancy", "Dominance"],
+          "ring": ["Ascendancy", "Dominance"]}
+# Holy Paladin, Resto Shaman: MP5 pieces.
+HEAL_MP5 = {"offset": ["Salvation"], "jewel": ["Salvation"],
+            "ring": ["Dominance", "Ascendancy"]}
+# Resto Druid, healing Priest: spirit pieces ("Salvation" is spirit on cloth
+# and leather).
+HEAL_SPIRIT = {"offset": ["Salvation"], "jewel": ["Deliverance", "Salvation"],
+               "ring": ["Dominance", "Ascendancy"]}
+
+# Same order as enum class Spec in src/ArenaBotStatsDefs.h.
+# name, class, set word, armor subclass, jewelry/offset role, weapon layout
+SPECS = [
+    ("WarriorDps", WARRIOR, "Plate", PLATE, MELEE, "warrior_2h"),
+    ("WarriorProt", WARRIOR, "Plate", PLATE, MELEE, "warrior_shield"),
+    ("DeathKnight", DK, "Dreadplate", PLATE, MELEE, "plate_2h"),
+    ("PaladinRet", PALADIN, "Scaled", PLATE, MELEE, "plate_2h"),
+    ("PaladinProt", PALADIN, "Scaled", PLATE, MELEE, "paladin_shield"),
+    ("PaladinHoly", PALADIN, "Ornamented", PLATE, HEAL_MP5, "paladin_holy"),
+    ("Rogue", ROGUE, "Leather", LEATHER, MELEE, "rogue"),
+    ("Hunter", HUNTER, "Chain", MAIL, MELEE, "hunter"),
+    ("ShamanEle", SHAMAN, "Mail", MAIL, CASTER, "shaman_ele"),
+    ("ShamanEnh", SHAMAN, "Linked", MAIL, MELEE, "shaman_enh"),
+    ("ShamanResto", SHAMAN, "Ringmail", MAIL, HEAL_MP5, "shaman_resto"),
+    ("DruidBalance", DRUID, "Wyrmhide", LEATHER, CASTER, "druid_balance"),
+    ("DruidFeral", DRUID, "Dragonhide", LEATHER, MELEE, "druid_feral"),
+    ("DruidResto", DRUID, "Kodohide", LEATHER, HEAL_SPIRIT, "druid_resto"),
+    ("PriestShadow", PRIEST, "Satin", CLOTH, CASTER, "cloth_dps"),
+    ("PriestHeal", PRIEST, "Mooncloth", CLOTH, HEAL_SPIRIT, "cloth_heal"),
+    ("Mage", MAGE, "Silk", CLOTH, CASTER, "cloth_dps"),
+    ("Warlock", WARLOCK, "Felweave", CLOTH, CASTER, "cloth_dps"),
 ]
 
 INSERT = "INSERT INTO `item_template` VALUES"
@@ -95,6 +255,21 @@ def parse_rows(text, start):
         yield values
 
 
+def add_armor(item, armor, armor_damage_modifier):
+    """Split armor like the end of Player::_ApplyItemBonuses."""
+    stats = item["stats"]
+    if armor and armor_damage_modifier:
+        armor -= int(armor_damage_modifier)
+    if armor > 0:
+        base = (item["class"] == ITEM_CLASS_ARMOR
+                and item["subclass"] in BASE_ARMOR_SUBCLASSES)
+        key = STAT_ARMOR_BASE if base else STAT_ARMOR_BONUS
+        stats[key] = stats.get(key, 0) + armor
+    if armor_damage_modifier > 0:
+        stats[STAT_ARMOR_BONUS] = (stats.get(STAT_ARMOR_BONUS, 0)
+                                   + int(armor_damage_modifier))
+
+
 def load_items(path):
     with open(path, encoding="utf-8") as f:
         text = f.read()
@@ -110,122 +285,281 @@ def load_items(path):
             name = values[col["name"]]
             if "Gladiator's" not in name:
                 continue
+            level = int(values[col["ItemLevel"]])
+            if level < MIN_ITEM_LEVEL:
+                continue
+            # Level-scaling (heirloom style) items are not PvP kit pieces.
+            if int(values[col["ScalingStatDistribution"]]):
+                continue
             stats = {}
             for k in range(1, 11):
                 stat = int(values[col["stat_type%d" % k]])
-                if stat:
-                    value = int(values[col["stat_value%d" % k]])
+                value = int(values[col["stat_value%d" % k]])
+                if stat and value:
+                    stat = ALIASES.get(stat, stat)
                     stats[stat] = stats.get(stat, 0) + value
-            items.append({
+            item = {
+                "entry": int(values[col["entry"]]),
                 "name": name,
                 "class": int(values[col["class"]]),
                 "subclass": int(values[col["subclass"]]),
                 "inv": int(values[col["InventoryType"]]),
-                "level": int(values[col["ItemLevel"]]),
+                "level": level,
                 "classes": int(values[col["AllowableClass"]]),
+                "itemset": int(values[col["itemset"]]),
                 "stats": stats,
-            })
+            }
+            add_armor(item, int(values[col["armor"]]),
+                      float(values[col["ArmorDamageModifier"]]))
+            items.append(item)
         pos = text.find(INSERT, pos + 1)
     return items
 
 
-def kit_score(stats, factors, caster):
-    score = stats.get(RES, 0) + stats.get(STA, 0)
-    if caster:
-        return score + stats.get(SP, 0)
-    return (score + stats.get(AP, 0) + factors[0] * stats.get(STR, 0)
-            + factors[1] * stats.get(AGI, 0))
-
-
 def season_pool(items, season, class_id):
     mask = 1 << (class_id - 1)
-    prefix = season + " Gladiator's"
+    prefix = season + " Gladiator's "
     return [it for it in items
             if it["name"].startswith(prefix)
-            and it["level"] >= MIN_ITEM_LEVEL
             and (it["classes"] == -1 or it["classes"] & mask)]
 
 
-def kit_totals(items, season, kit):
-    name, class_id, armor, weapons, factors, caster = kit
+def suffix(it):
+    return it["name"].split("Gladiator's ", 1)[1]
+
+
+def kit_items(items, season, spec):
+    """Return [(slot label, item)] for the spec's kit in that season."""
+    name, class_id, set_word, armor, role, layout = spec
     pools = [season_pool(items, season, class_id)]
     if season in FALLBACK:
         pools.append(season_pool(items, FALLBACK[season], class_id))
 
-    def pick(match, what):
+    def pick(label, match, prefs):
         for pool in pools:
             found = [it for it in pool if match(it)]
-            if found:
-                lowest = min(it["level"] for it in found)
-                found = [it for it in found if it["level"] == lowest]
-                return max(found,
-                           key=lambda it: kit_score(it["stats"], factors,
-                                                    caster))
-        raise SystemExit("%s %s: no item for %s" % (season, name, what))
-
-    def weapon(*inv_types):
-        return lambda it: it["class"] == 2 and it["inv"] in inv_types
-
-    def weapon_subclass(subclass):
-        return lambda it: it["class"] == 2 and it["subclass"] == subclass
+            for pref in (prefs or [None]):
+                cands = [it for it in found
+                         if pref is None or pref in suffix(it)]
+                if cands:
+                    lowest = min(it["level"] for it in cands)
+                    cands = [it for it in cands if it["level"] == lowest]
+                    # Same-level variants left here are stat-identical skins
+                    # (axe or sword); keep the choice stable.
+                    return min(cands, key=lambda it: it["entry"])
+        raise SystemExit("%s %s: no item for %s" % (season, name, label))
 
     picks = []
-    for slot, inv_types in ARMOR_SLOTS:
-        picks.append(pick(lambda it, t=inv_types: it["class"] == 4
-                          and it["subclass"] == armor and it["inv"] in t,
-                          slot))
-    picks.append(pick(lambda it: it["inv"] == 2, "neck"))
-    picks.append(pick(lambda it: it["inv"] == 16, "cloak"))
-    ring = pick(lambda it: it["inv"] == 11, "ring")
-    picks += [ring, ring]
+    set_prefix = "Gladiator's %s " % set_word
+    for slot, inv_types in SET_SLOTS:
+        picks.append((slot, pick(
+            slot, lambda it, t=inv_types: it["class"] == ITEM_CLASS_ARMOR
+            and it["subclass"] == armor and it["inv"] in t
+            and set_prefix in it["name"], None)))
+    sets = {it["itemset"] for _, it in picks}
+    if len(sets) != 1:
+        raise SystemExit("%s %s: set pieces span itemsets %s"
+                         % (season, name, sorted(sets)))
 
-    if weapons == "2h":
-        picks.append(pick(weapon(17), "two-hand"))
-    elif weapons == "dual":
-        picks.append(pick(weapon(13, 21), "main hand"))
-        picks.append(pick(weapon(13, 22), "off hand"))
-    elif weapons == "hunter":
-        picks.append(pick(weapon(17), "two-hand"))
-        picks.append(pick(weapon(15, 26), "ranged"))
-    elif weapons in ("staff", "staff_wand"):
-        picks.append(pick(weapon_subclass(10), "staff"))
-        if weapons == "staff_wand":
-            picks.append(pick(weapon_subclass(19), "wand"))
-    elif weapons == "main_off":
-        picks.append(pick(weapon(13, 21), "main hand"))
-        picks.append(pick(lambda it: it["inv"] in (14, 23), "off-hand"))
+    for slot, inv_types in OFFSET_SLOTS:
+        picks.append((slot, pick(
+            slot, lambda it, t=inv_types: it["class"] == ITEM_CLASS_ARMOR
+            and it["subclass"] == armor and it["inv"] in t,
+            role["offset"])))
+    picks.append(("neck", pick("neck", lambda it: it["inv"] == 2,
+                               role["jewel"])))
+    picks.append(("cloak", pick("cloak", lambda it: it["inv"] == 16,
+                                role["jewel"])))
+    ring = pick("ring", lambda it: it["inv"] == 11, role["ring"])
+    picks += [("ring", ring), ("ring", ring)]
 
+    for label, match, prefs in LAYOUTS[layout]:
+        picks.append((label, pick(label, match, prefs)))
+    return picks
+
+
+def kit_totals(picks):
     total = {}
-    for it in picks:
+    for _, it in picks:
         for stat, value in it["stats"].items():
             total[stat] = total.get(stat, 0) + value
+    return {k: v for k, v in total.items() if v}
 
-    ap = (total.get(AP, 0) + factors[0] * total.get(STR, 0)
-          + factors[1] * total.get(AGI, 0))
-    sp = total.get(SP, 0) if caster else 0
-    return total.get(RES, 0), total.get(STA, 0), ap if not caster else 0, sp
+
+def stat_label(stat):
+    name = STAT_NAMES[stat]
+    return name[len("ITEM_MOD_"):] if name.startswith("ITEM_MOD_") else name
+
+
+def report(results):
+    out = []
+    for season in SEASONS:
+        for spec in SPECS:
+            picks, total = results[season][spec[0]]
+            out.append("-" * 78)
+            out.append("%s %s" % (season, spec[0]))
+            for slot, it in picks:
+                out.append("  %-9s %6d  ilvl %3d  %s" % (
+                    slot, it["entry"], it["level"], it["name"]))
+            out.append("  totals: " + ", ".join(
+                "%s %d" % (stat_label(k), total[k]) for k in sorted(total)))
+    return "\n".join(out) + "\n"
+
+
+def wrap_pairs(pairs, indent, width=120):
+    """Lay out "{ X, n }," pairs over lines no wider than width."""
+    lines, cur = [], ""
+    for pair in pairs:
+        piece = pair + ","
+        if cur and len(indent) + len(cur) + 1 + len(piece) > width:
+            lines.append(indent + cur)
+            cur = piece
+        else:
+            cur = cur + " " + piece if cur else piece
+    if cur:
+        lines.append(indent + cur)
+    return lines
+
+
+def render_header(results):
+    widest = 0
+    body = []
+    for season in SEASONS:
+        body.append("        // " + season)
+        body.append("        {{")
+        for spec in SPECS:
+            _, total = results[season][spec[0]]
+            widest = max(widest, len(total))
+            if len(total) > MAX_TARGET_STATS:
+                raise SystemExit("%s %s: %d stat types, more than %d" % (
+                    season, spec[0], len(total), MAX_TARGET_STATS))
+            pairs = ["{ %s, %d }" % (STAT_NAMES[k], total[k])
+                     for k in sorted(total)]
+            body.append("            // " + spec[0])
+            body.append("            { {{")
+            body += wrap_pairs(pairs, " " * 16)
+            body.append("            }}, %d }," % len(total))
+        body.append("        }},")
+
+    lines = [
+        "/*",
+        " * This file is part of the mod-arena-bot-stats module for"
+        " AzerothCore. Released under GNU GPL v2 license,",
+        " * redistribute/modify under version 2 of the License, or (at your"
+        " option) any later version.",
+        " */",
+        "",
+        "// Generated by apps/tier_targets.py from item_template. Do not edit:"
+        " rerun the script instead.",
+        "// Per season and spec: the raw template stats of a full PvP honor kit"
+        " (the script lists the items).",
+        "",
+        "#ifndef MOD_ARENA_BOT_STATS_TARGETS_H",
+        "#define MOD_ARENA_BOT_STATS_TARGETS_H",
+        "",
+        "#include \"ArenaBotStatsDefs.h\"",
+        "",
+        "namespace ArenaBotStats",
+        "{",
+        "    // Order the table was generated in; checked against the enums"
+        " below.",
+        "    constexpr std::array<Season, %d> GeneratedSeasonOrder ="
+        % len(SEASONS),
+        "    {",
+    ]
+    lines += ["        Season::%s," % s for s in SEASONS]
+    lines += [
+        "    };",
+        "",
+        "    constexpr std::array<Spec, %d> GeneratedSpecOrder =" % len(SPECS),
+        "    {",
+    ]
+    lines += ["        Spec::%s," % s[0] for s in SPECS]
+    lines += [
+        "    };",
+        "",
+        "    constexpr std::size_t GeneratedMaxTargetStats = %d;" % widest,
+        "",
+        "    constexpr bool IsGeneratedOrderValid()",
+        "    {",
+        "        for (std::size_t i = 0; i < GeneratedSeasonOrder.size(); ++i)",
+        "            if (GeneratedSeasonOrder[i] != Season(i))",
+        "                return false;",
+        "",
+        "        for (std::size_t i = 0; i < GeneratedSpecOrder.size(); ++i)",
+        "            if (GeneratedSpecOrder[i] != Spec(i))",
+        "                return false;",
+        "",
+        "        return true;",
+        "    }",
+        "",
+        "    static_assert(GeneratedSeasonOrder.size() =="
+        " std::size_t(Season::Count), \"rerun apps/tier_targets.py\");",
+        "    static_assert(GeneratedSpecOrder.size() =="
+        " std::size_t(Spec::Count), \"rerun apps/tier_targets.py\");",
+        "    static_assert(IsGeneratedOrderValid(), \"Season/Spec order differs"
+        " from apps/tier_targets.py\");",
+        "    static_assert(GeneratedMaxTargetStats <= MaxTargetStats,"
+        " \"raise MaxTargetStats in ArenaBotStatsDefs.h\");",
+        "",
+        "    constexpr std::array<SeasonTargets, std::size_t(Season::Count)>"
+        " TierTargets =",
+        "    {{",
+    ]
+    lines += body
+    lines += [
+        "    }};",
+        "}",
+        "",
+        "#endif // MOD_ARENA_BOT_STATS_TARGETS_H",
+    ]
+    for line in lines:
+        if len(line) > 120:
+            raise SystemExit("generated line over 120 columns: " + line)
+    return "\n".join(lines) + "\n"
 
 
 def main():
-    if len(sys.argv) != 2:
-        raise SystemExit(__doc__)
-    items = load_items(sys.argv[1])
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("input", nargs="?", default=DEFAULT_INPUT,
+                        help="item_template.sql dump")
+    parser.add_argument("--out", default=DEFAULT_OUT, help="header to write")
+    parser.add_argument("--check", action="store_true",
+                        help="only compare with the header on disk")
+    args = parser.parse_args()
 
-    lines = ["    {{"]
+    items = load_items(args.input)
+    results = {}
     for season in SEASONS:
-        lines.append("        // " + season)
-        lines.append("        {{")
-        for kit in KITS:
-            row = "            { %4d, %4d, %4d, %4d },"
-            row %= kit_totals(items, season, kit)
-            if season == SEASONS[0]:
-                row += " // " + kit[0]
-            lines.append(row)
-        lines.append("        }},")
-    lines.append("    }};")
-    # LF on every platform, so the output pastes into the LF-only source.
-    sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))
+        results[season] = {}
+        for spec in SPECS:
+            picks = kit_items(items, season, spec)
+            results[season][spec[0]] = (picks, kit_totals(picks))
+
+    header = render_header(results)
+
+    if args.check:
+        try:
+            with open(args.out, encoding="utf-8", newline="") as f:
+                current = f.read()
+        except OSError:
+            current = None
+        if current != header:
+            print("%s is out of date: rerun %s" % (args.out, sys.argv[0]),
+                  file=sys.stderr)
+            return 1
+        print("%s is up to date" % args.out)
+        return 0
+
+    # LF on every platform, so the output matches the LF-only sources.
+    with open(args.out, "w", encoding="utf-8", newline="\n") as f:
+        f.write(header)
+    sys.stdout.write(report(results))
+    print("wrote %s" % args.out, file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
