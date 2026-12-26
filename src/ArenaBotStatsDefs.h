@@ -13,8 +13,8 @@
 #include <cstddef>
 
 // Types and limits shared by the logic (ArenaBotStats.cpp) and the generated table (ArenaBotStatsTargets.h).
-// No logic here. The order of Season and Spec must match the TIERS and SPECS lists in apps/tier_targets.py:
-// the generated header checks it at compile time.
+// No logic here. The order of Season, Spec and WeaponType must match the TIERS, SPECS and WEAPON_TYPES
+// lists in apps/tier_targets.py: the generated header checks it at compile time.
 namespace ArenaBotStats
 {
     // WotLK arena seasons, in the order the config option numbers them (1-based there).
@@ -59,6 +59,18 @@ namespace ArenaBotStats
         Count
     };
 
+    // Weapon groups that share one DPS within a season.
+    enum class WeaponType : uint8
+    {
+        OneHand,
+        TwoHand,
+        Ranged,         // bow, gun, crossbow
+        Thrown,
+        FeralStaff,     // whatever a Feral Druid wields
+
+        Count
+    };
+
     // Armor is not an ITEM_MOD: the core adds it per item, as base armor (multiplied by talents and forms) for
     // cloth/leather/mail/plate/shield pieces and as bonus armor (not multiplied) for everything else. These two
     // pseudo-stats carry it through the same table and top-up as the ITEM_MODs, with ids past MAX_ITEM_MOD.
@@ -86,6 +98,9 @@ namespace ArenaBotStats
     };
 
     using SeasonTargets = std::array<SpecTarget, std::size_t(Spec::Count)>;
+
+    // Weapon DPS, indexed by WeaponType.
+    using WeaponDpsArray = std::array<float, std::size_t(WeaponType::Count)>;
 
     // Per-stat totals, indexed by ItemModType or STAT_ARMOR_*.
     using StatArray = std::array<int32, MAX_BONUS_STAT>;

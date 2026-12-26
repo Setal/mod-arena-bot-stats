@@ -8,10 +8,12 @@ one, a ranged weapon or shield. Every ITEM_MOD is kept as it is on the item
 (no strength/agility -> attack power conversion: the core does that when the
 bonus is applied), plus armor split into base and bonus armor the way
 Player::_ApplyItemBonuses splits it. Trinkets, relics, gems, enchants and set
-bonuses are left out.
+bonuses are left out. Weapon damage goes in a table of its own: the DPS of every
+weapon type per season.
 
 Writes the whole header (do not edit it by hand) and prints a review report:
-per season and spec, the item picked for every slot and the stat totals.
+per season and spec, the item picked for every slot and the stat totals, then
+the weapon DPS per season.
 
 Usage (from the AzerothCore root):
     python modules/mod-arena-bot-stats/apps/tier_targets.py [item_template.sql]
@@ -36,7 +38,9 @@ Rules, so the numbers can be checked:
   Hateful items.
 - Wrathful+ and Wrathful++ are imaginary tiers with no items of their own: the
   Wrathful totals raised once and twice by the step between the last two real
-  seasons, 20% on every stat and 7% on armor.
+  seasons, 20% on every stat and 7% on armor. Weapon DPS is raised by 15%, the
+  step of the melee weapons.
+- Weapon DPS is taken from the weapons of the kits listed in WEAPON_TYPES.
 """
 
 import argparse
@@ -54,6 +58,8 @@ IMAGINARY = [("WrathfulPlus", "Wrathful+", 1),
 # Growth per step in percent, as measured from Relentless to Wrathful.
 STAT_GROWTH = 20
 ARMOR_GROWTH = 7
+# Melee weapons grew by 15%, bows, guns and crossbows by 20%; all use 15% here.
+WEAPON_GROWTH = 15
 # Same order as enum class Season in src/ArenaBotStatsDefs.h.
 TIERS = SEASONS + [name for name, _, _ in IMAGINARY]
 MIN_ITEM_LEVEL = 187
@@ -228,6 +234,17 @@ SPECS = [
     ("Warlock", WARLOCK, "Felweave", CLOTH, CASTER, "cloth_dps"),
 ]
 
+# Same order as enum class WeaponType in src/ArenaBotStatsDefs.h.
+# name, spec and slot label of the kit weapon that sets the DPS. All weapons of
+# a type have the same DPS within a season, so one kit stands for all specs.
+WEAPON_TYPES = [
+    ("OneHand", "WarriorProt", "main hand"),
+    ("TwoHand", "WarriorDps", "two-hand"),
+    ("Ranged", "Hunter", "ranged"),
+    ("Thrown", "WarriorDps", "thrown"),
+    ("FeralStaff", "DruidFeral", "staff"),
+]
+
 INSERT = "INSERT INTO `item_template` VALUES"
 
 
@@ -283,6 +300,16 @@ def add_armor(item, armor, armor_damage_modifier):
                                    + int(armor_damage_modifier))
 
 
+def weapon_dps(values, col):
+    """Weapon DPS in hundredths, 0 for items without weapon damage."""
+    delay = int(values[col["delay"]])
+    if not delay:
+        return 0
+    damage = sum(float(values[col[name]]) for name in (
+        "dmg_min1", "dmg_max1", "dmg_min2", "dmg_max2"))
+    return round(damage * 50000 / delay)
+
+
 def load_items(path):
     with open(path, encoding="utf-8") as f:
         text = f.read()
@@ -321,6 +348,7 @@ def load_items(path):
                 "classes": int(values[col["AllowableClass"]]),
                 "itemset": int(values[col["itemset"]]),
                 "stats": stats,
+                "dps": weapon_dps(values, col),
             }
             add_armor(item, int(values[col["armor"]]),
                       float(values[col["ArmorDamageModifier"]]))
@@ -399,14 +427,32 @@ def kit_totals(picks):
     return {k: v for k, v in total.items() if v}
 
 
+def season_weapon_dps(kits):
+    """DPS in hundredths per WEAPON_TYPES entry, from one season's kits."""
+    dps = []
+    for name, spec, slot in WEAPON_TYPES:
+        value = next(it["dps"] for label, it in kits[spec][0]
+                     if label == slot)
+        if not value:
+            raise SystemExit("%s: %s weapon without damage" % (spec, name))
+        dps.append(value)
+    return dps
+
+
+def grow_value(value, percent, steps):
+    """Raise a value by a number of growth steps, rounded to nearest."""
+    factor = (100 + percent) ** steps
+    divisor = 100 ** steps
+    return (2 * value * factor + divisor) // (2 * divisor)
+
+
 def grow(total, steps):
-    """Raise kit totals by a number of growth steps, rounded to nearest."""
+    """Raise kit totals by a number of growth steps."""
     grown = {}
     for stat, value in total.items():
         armor = stat in (STAT_ARMOR_BASE, STAT_ARMOR_BONUS)
-        factor = (100 + (ARMOR_GROWTH if armor else STAT_GROWTH)) ** steps
-        divisor = 100 ** steps
-        grown[stat] = (2 * value * factor + divisor) // (2 * divisor)
+        grown[stat] = grow_value(value, ARMOR_GROWTH if armor else STAT_GROWTH,
+                                 steps)
     return grown
 
 
@@ -415,7 +461,7 @@ def stat_label(stat):
     return name[len("ITEM_MOD_"):] if name.startswith("ITEM_MOD_") else name
 
 
-def report(results):
+def report(results, weapons):
     out = []
     for season in TIERS:
         for spec in SPECS:
@@ -429,6 +475,12 @@ def report(results):
                     slot, it["entry"], it["level"], it["name"]))
             out.append("  totals: " + ", ".join(
                 "%s %d" % (stat_label(k), total[k]) for k in sorted(total)))
+    out.append("-" * 78)
+    out.append("Weapon DPS")
+    for season in TIERS:
+        out.append("  %-16s " % season + ", ".join(
+            "%s %.2f" % (kind[0], dps / 100)
+            for kind, dps in zip(WEAPON_TYPES, weapons[season])))
     return "\n".join(out) + "\n"
 
 
@@ -447,7 +499,7 @@ def wrap_pairs(pairs, indent, width=120):
     return lines
 
 
-def render_header(results):
+def render_header(results, weapons):
     widest = 0
     body = []
     titles = {name: "%s (imaginary: raised %s totals)" % (title, IMAGINARY_BASE)
@@ -481,6 +533,7 @@ def render_header(results):
         " rerun the script instead.",
         "// Per season and spec: the raw template stats of a full PvP honor kit"
         " (the script lists the items).",
+        "// Per season and weapon type: the DPS of that kit's weapons.",
         "",
         "#ifndef MOD_ARENA_BOT_STATS_TARGETS_H",
         "#define MOD_ARENA_BOT_STATS_TARGETS_H",
@@ -506,6 +559,14 @@ def render_header(results):
     lines += [
         "    };",
         "",
+        "    constexpr std::array<WeaponType, %d> GeneratedWeaponOrder ="
+        % len(WEAPON_TYPES),
+        "    {",
+    ]
+    lines += ["        WeaponType::%s," % w[0] for w in WEAPON_TYPES]
+    lines += [
+        "    };",
+        "",
         "    constexpr std::size_t GeneratedMaxTargetStats = %d;" % widest,
         "",
         "    constexpr bool IsGeneratedOrderValid()",
@@ -518,6 +579,10 @@ def render_header(results):
         "            if (GeneratedSpecOrder[i] != Spec(i))",
         "                return false;",
         "",
+        "        for (std::size_t i = 0; i < GeneratedWeaponOrder.size(); ++i)",
+        "            if (GeneratedWeaponOrder[i] != WeaponType(i))",
+        "                return false;",
+        "",
         "        return true;",
         "    }",
         "",
@@ -525,7 +590,10 @@ def render_header(results):
         " std::size_t(Season::Count), \"rerun apps/tier_targets.py\");",
         "    static_assert(GeneratedSpecOrder.size() =="
         " std::size_t(Spec::Count), \"rerun apps/tier_targets.py\");",
-        "    static_assert(IsGeneratedOrderValid(), \"Season/Spec order differs"
+        "    static_assert(GeneratedWeaponOrder.size() =="
+        " std::size_t(WeaponType::Count), \"rerun apps/tier_targets.py\");",
+        "    static_assert(IsGeneratedOrderValid(),"
+        " \"Season/Spec/WeaponType order differs"
         " from apps/tier_targets.py\");",
         "    static_assert(GeneratedMaxTargetStats <= MaxTargetStats,"
         " \"raise MaxTargetStats in ArenaBotStatsDefs.h\");",
@@ -535,6 +603,17 @@ def render_header(results):
         "    {{",
     ]
     lines += body
+    lines += [
+        "    }};",
+        "",
+        "    // Columns: " + ", ".join(w[0] for w in WEAPON_TYPES),
+        "    constexpr std::array<WeaponDpsArray, std::size_t(Season::Count)>"
+        " WeaponDpsTargets =",
+        "    {{",
+    ]
+    lines += ["        {{ %s }}, // %s" % (
+        ", ".join("%.2ff" % (dps / 100) for dps in weapons[season]),
+        titles.get(season, season)) for season in TIERS]
     lines += [
         "    }};",
         "}",
@@ -570,7 +649,13 @@ def main():
             spec[0]: ([], grow(results[IMAGINARY_BASE][spec[0]][1], steps))
             for spec in SPECS}
 
-    header = render_header(results)
+    weapons = {season: season_weapon_dps(results[season])
+               for season in SEASONS}
+    for name, _, steps in IMAGINARY:
+        weapons[name] = [grow_value(dps, WEAPON_GROWTH, steps)
+                         for dps in weapons[IMAGINARY_BASE]]
+
+    header = render_header(results, weapons)
 
     if args.check:
         try:
@@ -588,7 +673,7 @@ def main():
     # LF on every platform, so the output matches the LF-only sources.
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
         f.write(header)
-    sys.stdout.write(report(results))
+    sys.stdout.write(report(results, weapons))
     print("wrote %s" % args.out, file=sys.stderr)
     return 0
 

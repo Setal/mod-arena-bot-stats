@@ -3,8 +3,8 @@
  * redistribute/modify under version 2 of the License, or (at your option) any later version.
  */
 
-#include "AiFactory.h"
 #include "ArenaBotStatsDefs.h"
+#include "ArenaBotStatsPlayerbots.h"
 #include "ArenaBotStatsTargets.h"
 #include "ArenaTeam.h"
 #include "ArenaTeamMgr.h"
@@ -15,7 +15,6 @@
 #include "Item.h"
 #include "Log.h"
 #include "Player.h"
-#include "PlayerbotAI.h"
 #include "ScriptMgr.h"
 #include "StringFormat.h"
 
@@ -59,41 +58,6 @@ static ArenaBotStatsConfigData sArenaBotStatsConfig;
 
 namespace
 {
-    // Resolved by the bot's main talent tree, not by its live strategies (which can change mid-match).
-    Spec GetSpec(Player* player)
-    {
-        uint8 const tab = AiFactory::GetPlayerSpecTab(player);
-        switch (player->getClass())
-        {
-            case CLASS_WARRIOR:
-                return tab == WARRIOR_TAB_PROTECTION ? Spec::WarriorProt : Spec::WarriorDps;
-            case CLASS_DEATH_KNIGHT:
-                return Spec::DeathKnight;
-            case CLASS_PALADIN:
-                if (tab == PALADIN_TAB_HOLY)
-                    return Spec::PaladinHoly;
-                return tab == PALADIN_TAB_PROTECTION ? Spec::PaladinProt : Spec::PaladinRet;
-            case CLASS_ROGUE:
-                return Spec::Rogue;
-            case CLASS_HUNTER:
-                return Spec::Hunter;
-            case CLASS_SHAMAN:
-                if (tab == SHAMAN_TAB_ENHANCEMENT)
-                    return Spec::ShamanEnh;
-                return tab == SHAMAN_TAB_RESTORATION ? Spec::ShamanResto : Spec::ShamanEle;
-            case CLASS_DRUID:
-                if (tab == DRUID_TAB_FERAL)
-                    return Spec::DruidFeral;
-                return tab == DRUID_TAB_RESTORATION ? Spec::DruidResto : Spec::DruidBalance;
-            case CLASS_PRIEST:
-                return tab == PRIEST_TAB_SHADOW ? Spec::PriestShadow : Spec::PriestHeal;
-            case CLASS_MAGE:
-                return Spec::Mage;
-            default:
-                return Spec::Warlock;
-        }
-    }
-
     // Same folding the core does when applying: crit taken rating is resilience.
     void AddStat(StatArray& stats, uint32 statType, int32 value)
     {
@@ -149,45 +113,14 @@ namespace
         }
     }
 
-    // Template (or level-scaled, for heirlooms) stats and armor of one item, read the way
-    // Player::_ApplyItemBonuses reads them.
-    void AddItemTemplateStats(Player* player, ItemTemplate const* proto, StatArray& stats)
+    // Template stats and armor of one item, read the way Player::_ApplyItemBonuses reads them.
+    void AddItemTemplateStats(ItemTemplate const* proto, StatArray& stats)
     {
-        ScalingStatDistributionEntry const* ssd = proto->ScalingStatDistribution ?
-            sScalingStatDistributionStore.LookupEntry(proto->ScalingStatDistribution) : nullptr;
-
-        uint32 ssdLevel = player->GetLevel();
-        if (ssd && ssdLevel > ssd->MaxLevel)
-            ssdLevel = ssd->MaxLevel;
-
-        ScalingStatValuesEntry const* ssv = proto->ScalingStatValue ?
-            sScalingStatValuesStore.LookupEntry(ssdLevel) : nullptr;
-
-        for (uint8 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
-        {
-            if (ssv && ssd)
-            {
-                if (ssd->StatMod[i] < 0)
-                    continue;
-
-                AddStat(stats, uint32(ssd->StatMod[i]),
-                    int32((ssv->getssdMultiplier(proto->ScalingStatValue) * ssd->Modifier[i]) / 10000));
-            }
-            else if (i < proto->StatsCount)
-                AddStat(stats, proto->ItemStat[i].ItemStatType, proto->ItemStat[i].ItemStatValue);
-        }
-
-        if (ssv)
-            stats[ITEM_MOD_SPELL_POWER] += int32(ssv->getSpellBonus(proto->ScalingStatValue));
+        for (uint8 i = 0; i < proto->StatsCount; ++i)
+            AddStat(stats, proto->ItemStat[i].ItemStatType, proto->ItemStat[i].ItemStatValue);
 
         uint32 armor = proto->Armor;
-        if (ssv)
-        {
-            if (uint32 ssvArmor = ssv->getArmorMod(proto->ScalingStatValue))
-                if (proto->ScalingStatValue > 0 || ssvArmor < proto->Armor)
-                    armor = ssvArmor;
-        }
-        else if (armor && proto->ArmorDamageModifier)
+        if (armor && proto->ArmorDamageModifier)
             armor -= uint32(proto->ArmorDamageModifier);
 
         if (armor)
@@ -227,7 +160,7 @@ namespace
             if (!item || item->IsBroken())
                 continue;
 
-            AddItemTemplateStats(player, item->GetTemplate(), stats);
+            AddItemTemplateStats(item->GetTemplate(), stats);
             AddRandomPropertyStats(item, stats);
         }
         return stats;
@@ -405,12 +338,129 @@ namespace
     struct ArenaBotStatsBonus : public DataMap::Base
     {
         StatArray Applied{};
+
+        // DPS the bot's weapons are raised to while this data exists; all 0 for specs that do not rely on them.
+        WeaponDpsArray WeaponDps{};
+        int32 FeralAttackPower = 0;
     };
 
-    // Bots only: no PlayerbotAI means a human player, and a SelfBot is a human's own character.
-    bool IsEligibleBot(Player* player)
+    // Specs whose damage comes from their weapons. Casters and healers keep their weapon damage as it is.
+    bool IsWeaponSpec(Spec spec)
     {
-        return player && !IsRealPlayer(player) && !IsSelfBot(player);
+        switch (spec)
+        {
+            case Spec::WarriorDps:
+            case Spec::WarriorProt:
+            case Spec::DeathKnight:
+            case Spec::PaladinRet:
+            case Spec::PaladinProt:
+            case Spec::Rogue:
+            case Spec::Hunter:
+            case Spec::ShamanEnh:
+            case Spec::DruidFeral:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // By the weapon itself, not by the spec's kit, so dual wielding Death Knights, Titan's Grip and the like get
+    // the right DPS. WeaponType::Count for anything that is not topped up (shields, wands, relics, ...).
+    WeaponType GetWeaponType(Player const* player, ItemTemplate const* proto)
+    {
+        if (proto->Class != ITEM_CLASS_WEAPON || proto->SubClass == ITEM_SUBCLASS_WEAPON_WAND || !proto->Delay)
+            return WeaponType::Count;
+
+        switch (proto->InventoryType)
+        {
+            case INVTYPE_WEAPON:
+            case INVTYPE_WEAPONMAINHAND:
+            case INVTYPE_WEAPONOFFHAND:
+                return player->IsClass(CLASS_DRUID) ? WeaponType::FeralStaff : WeaponType::OneHand;
+            case INVTYPE_2HWEAPON:
+                return player->IsClass(CLASS_DRUID) ? WeaponType::FeralStaff : WeaponType::TwoHand;
+            case INVTYPE_RANGED:
+            case INVTYPE_RANGEDRIGHT:
+                return WeaponType::Ranged;
+            case INVTYPE_THROWN:
+                return WeaponType::Thrown;
+            default:
+                return WeaponType::Count;
+        }
+    }
+
+    // Raises the weapon's own damage to the target DPS, keeping its speed and the spread between minimum and
+    // maximum. Called for every weapon the core applies, so the top-up also survives disarms and weapon swaps.
+    void RaiseWeaponDamage(Player* player, ItemTemplate const* proto, float& minDamage, float& maxDamage)
+    {
+        ArenaBotStatsBonus const* data = player->CustomData.Get<ArenaBotStatsBonus>(BonusDataKey);
+        if (!data)
+            return;
+
+        WeaponType const type = GetWeaponType(player, proto);
+        float const average = (minDamage + maxDamage) / 2.0f;
+        if (type == WeaponType::Count || average <= 0.0f)
+            return;
+
+        // Extra elemental damage counts towards the weapon's DPS, but only the main damage is raised.
+        float target = data->WeaponDps[std::size_t(type)] * float(proto->Delay) / 1000.0f;
+        for (uint8 i = 1; i < MAX_ITEM_PROTO_DAMAGES; ++i)
+            target -= (proto->Damage[i].DamageMin + proto->Damage[i].DamageMax) / 2.0f;
+
+        if (target <= average)
+            return;
+
+        minDamage *= target / average;
+        maxDamage *= target / average;
+    }
+
+    // Has the core set the damage of the equipped weapons again, which runs RaiseWeaponDamage on each: the
+    // top-up is added while the bot has bonus data and gone once that is erased. A disarmed weapon is skipped
+    // by the core and gets the same treatment when the disarm ends. Returns the DPS changes for the log.
+    std::string RefreshWeaponDamage(Player* player)
+    {
+        std::string text;
+        for (uint8 slot : { EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND, EQUIPMENT_SLOT_RANGED })
+        {
+            Item const* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            if (!item || item->IsBroken())
+                continue;
+
+            ItemTemplate const* proto = item->GetTemplate();
+            if (GetWeaponType(player, proto) == WeaponType::Count)
+                continue;
+
+            WeaponAttackType const attackType = Player::GetAttackBySlot(slot);
+            auto const getDps = [player, proto, attackType]()
+            {
+                return (player->GetWeaponDamageRange(attackType, MINDAMAGE) +
+                    player->GetWeaponDamageRange(attackType, MAXDAMAGE)) * 500.0f / float(proto->Delay);
+            };
+
+            float const before = getDps();
+            player->_ApplyWeaponDamage(slot, proto, nullptr, true);
+
+            if (!text.empty())
+                text += ' ';
+            text += Acore::StringFormat("{}={:.1f}->{:.1f}", slot, before, getDps());
+        }
+        return text.empty() ? "none" : text;
+    }
+
+    // Cat and bear forms ignore weapon damage; the core gives druids attack power from the weapon's DPS instead
+    // (end of Player::_ApplyItemBonuses). Returns what is missing to the attack power of a weapon with that DPS.
+    int32 GetFeralAttackPowerBonus(Player* player, float targetDps)
+    {
+        Item const* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        if (!item || item->IsBroken())
+            return 0;
+
+        ItemTemplate const* proto = item->GetTemplate();
+        if (GetWeaponType(player, proto) != WeaponType::FeralStaff)
+            return 0;
+
+        // Same formula as ItemTemplate::getFeralBonus.
+        return std::max(0, int32(targetDps * 14.0f) - 767 - proto->getFeralBonus());
     }
 
     void ApplyBonus(Player* player, StatArray const& bonus, bool apply)
@@ -479,15 +529,39 @@ namespace
             any = any || bonus[stat.Type];
         }
 
+        bool const raiseWeapons = IsWeaponSpec(spec);
+        std::string weapons = "none";
+        int32 feralAttackPower = 0;
+
+        if (any || raiseWeapons)
+        {
+            ApplyBonus(player, bonus, true);
+            ArenaBotStatsBonus* data = player->CustomData.GetDefault<ArenaBotStatsBonus>(BonusDataKey);
+            data->Applied = bonus;
+
+            if (raiseWeapons)
+            {
+                data->WeaponDps = WeaponDpsTargets[season - 1];
+                weapons = RefreshWeaponDamage(player);
+            }
+
+            if (spec == Spec::DruidFeral)
+            {
+                feralAttackPower = GetFeralAttackPowerBonus(player,
+                    data->WeaponDps[std::size_t(WeaponType::FeralStaff)]);
+                data->FeralAttackPower = feralAttackPower;
+                if (feralAttackPower)
+                    player->ApplyFeralAPBonus(feralAttackPower, true);
+            }
+        }
+
         LOG_DEBUG("module", "mod-arena-bot-stats: bot {} spec {} season {} (base {}, scaling {}, team rating {})"
-            " gear [{}] bonus [{}]", player->GetName(), uint32(spec), season, baseSeason, scaling ? "on" : "off",
-            rating, FormatStats(gear), FormatStats(bonus));
+            " gear [{}] bonus [{}] weapon dps [{}] feral attack power {}", player->GetName(), uint32(spec), season,
+            baseSeason, scaling ? "on" : "off", rating, FormatStats(gear), FormatStats(bonus), weapons,
+            feralAttackPower);
 
         if (!any)
             return;
-
-        ApplyBonus(player, bonus, true);
-        player->CustomData.GetDefault<ArenaBotStatsBonus>(BonusDataKey)->Applied = bonus;
 
         // Start the match at the new maximum health and mana.
         if (player->IsAlive())
@@ -505,11 +579,18 @@ namespace
         if (!data)
             return;
 
-        StatArray const bonus = data->Applied;
+        ArenaBotStatsBonus const bonus = *data;
         player->CustomData.Erase(BonusDataKey);
-        ApplyBonus(player, bonus, false);
+        ApplyBonus(player, bonus.Applied, false);
 
-        LOG_DEBUG("module", "mod-arena-bot-stats: removed [{}] from bot {}", FormatStats(bonus), player->GetName());
+        if (bonus.FeralAttackPower)
+            player->ApplyFeralAPBonus(bonus.FeralAttackPower, false);
+
+        // With the data gone this restores the weapons' own damage.
+        std::string const weapons = RefreshWeaponDamage(player);
+
+        LOG_DEBUG("module", "mod-arena-bot-stats: removed [{}] weapon dps [{}] feral attack power {} from bot {}",
+            FormatStats(bonus.Applied), weapons, bonus.FeralAttackPower, player->GetName());
     }
 }
 
@@ -541,6 +622,21 @@ public:
     }
 };
 
+class ArenaBotStatsPlayerScript : public PlayerScript
+{
+public:
+    ArenaBotStatsPlayerScript() : PlayerScript("ArenaBotStatsPlayerScript", {
+        PLAYERHOOK_ON_APPLY_WEAPON_DAMAGE
+    }) { }
+
+    void OnPlayerApplyWeaponDamage(Player* player, uint8 /*slot*/, ItemTemplate const* proto, float& minDamage,
+        float& maxDamage, uint8 damageIndex) override
+    {
+        if (damageIndex == 0)
+            RaiseWeaponDamage(player, proto, minDamage, maxDamage);
+    }
+};
+
 class ArenaBotStatsWorldScript : public WorldScript
 {
 public:
@@ -557,5 +653,6 @@ public:
 void AddArenaBotStatsScripts()
 {
     new ArenaBotStatsBattlegroundScript();
+    new ArenaBotStatsPlayerScript();
     new ArenaBotStatsWorldScript();
 }

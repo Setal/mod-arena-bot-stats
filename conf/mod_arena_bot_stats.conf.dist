@@ -25,6 +25,8 @@
 #                     gives. The bonus is applied the same way equipped items are, so talents
 #                     and class stat conversions treat it like real gear. A bot whose gear is
 #                     already at or above the season gets nothing for that stat.
+#                     Melee specs and hunters also get their weapons' damage raised to the DPS
+#                     of the season's weapons.
 #                     7 and 8 are imaginary tiers above Wrathful, for a harder challenge. No such
 #                     gear exists in the game: they are the Wrathful kit with raised stats.
 #        Default:     5 - Relentless Gladiator (Season 7)
@@ -33,8 +35,8 @@
 #                     3 - Deadly Gladiator (Season 5)
 #                     4 - Furious Gladiator (Season 6)
 #                     6 - Wrathful Gladiator (Season 8)
-#                     7 - Wrathful+  (imaginary: Wrathful stats +20%, armor +7%)
-#                     8 - Wrathful++ (imaginary: Wrathful stats +44%, armor +14%)
+#                     7 - Wrathful+  (imaginary: Wrathful stats +20%, armor +7%, weapon DPS +15%)
+#                     8 - Wrathful++ (imaginary: Wrathful stats +44%, armor +14%, weapon DPS +32%)
 #
 #    ArenaBotStats.RatingScaling
 #        Description: Raise the season by the rating of the bot's arena team, so higher rated teams

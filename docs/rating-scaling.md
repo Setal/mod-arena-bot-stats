@@ -73,8 +73,6 @@ the core and mod-playerbots:
   their own gear already beats a season's attack or spell power, that season
   adds mostly resilience and stamina. If lower ratings feel the same, raise
   `ArenaBotStats.Season` or limit the gear mod-playerbots gives them.
-- **Weapon damage does not scale.** Only the kit's stats and armor do, so
-  melee and hunters are likely to gain less from each step than casters.
 - **Teams near a limit** (for example 1990-2010) can change season from one
   match to the next.
 
@@ -85,8 +83,11 @@ season, the configured one, whether scaling is on and its team's rating
 (`0` when scaling is off or there is no team):
 
 ```
-mod-arena-bot-stats: bot Name spec 7 season 5 (base 3, scaling on, team rating 1620) gear [...] bonus [...]
+mod-arena-bot-stats: bot Name spec 7 season 5 (base 3, scaling on, team rating 1620) gear [...] bonus [...] weapon dps [15=80.0->255.7] feral attack power 0
 ```
+
+`weapon dps` lists each weapon's DPS before and after, by equipment slot: `15`
+main hand, `16` off hand, `17` ranged.
 
 ## Changing the limits
 
