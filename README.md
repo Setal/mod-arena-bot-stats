@@ -102,8 +102,8 @@ the DPS of the season's weapon of the same type:
 | Furious | 179 | 233 | 187 | 233 | 233 |
 | Relentless | 197 | 256 | 212 | 256 | 256 |
 | Wrathful | 227 | 295 | 255 | 295 | 295 |
-| Wrathful+ | 261 | 339 | 293 | 339 | 339 |
-| Wrathful++ | 300 | 390 | 337 | 390 | 389 |
+| Wrathful+ | 245 | 318 | 276 | 318 | 318 |
+| Wrathful++ | 264 | 344 | 298 | 344 | 344 |
 
 - The type is that of the weapon the bot holds, not of its spec's kit, so dual
   wielding Death Knights or Titan's Grip get the right numbers.
@@ -144,13 +144,14 @@ can also reach them from season `4` up.
 
 | Season | Name | Every stat except armor | Armor | Weapon DPS |
 | --- | --- | --- | --- | --- |
-| `7` | Wrathful+ | Wrathful +20% | Wrathful +7% | Wrathful +15% |
-| `8` | Wrathful++ | Wrathful +44% | Wrathful +14% | Wrathful +32% |
+| `7` | Wrathful+ | Wrathful +10% | Wrathful +4% | Wrathful +8% |
+| `8` | Wrathful++ | Wrathful +21% | Wrathful +8% | Wrathful +17% |
 
-Each tier is one more step of the size of the last real one: from Relentless
-to Wrathful almost every stat grew by about 20%, armor by about 7% and melee
-weapon DPS by about 15%. The second tier applies the step twice. For example, an Arms Warrior's kit has 1017
-strength in Wrathful, 1220 in Wrathful+ and 1464 in Wrathful++.
+Each tier is about half a step of the size of the last real one: from
+Relentless to Wrathful almost every stat grew by about 20%, armor by about 7%
+and melee weapon DPS by about 15%. The second tier applies the half step twice.
+For example, an Arms Warrior's kit has 1017 strength in Wrathful, 1119 in
+Wrathful+ and 1231 in Wrathful++.
 
 Everything else works as for the real seasons, including the top-up: a bot
 already in Wrathful gear gets only the difference. Human players cannot get

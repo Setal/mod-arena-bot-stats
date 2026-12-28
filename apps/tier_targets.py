@@ -37,9 +37,8 @@ Rules, so the numbers can be checked:
 - Savage has no offset pieces, neck, cloak or rings: those slots fall back to
   Hateful items.
 - Wrathful+ and Wrathful++ are imaginary tiers with no items of their own: the
-  Wrathful totals raised once and twice by the step between the last two real
-  seasons, 20% on every stat and 7% on armor. Weapon DPS is raised by 15%, the
-  step of the melee weapons.
+  Wrathful totals raised once and twice by about half the step between the last
+  two real seasons: 10% on every stat, 4% on armor and 8% on weapon DPS.
 - Weapon DPS is taken from the weapons of the kits listed in WEAPON_TYPES.
 """
 
@@ -55,11 +54,12 @@ FALLBACK = {"Savage": "Hateful"}
 IMAGINARY_BASE = "Wrathful"
 IMAGINARY = [("WrathfulPlus", "Wrathful+", 1),
              ("WrathfulPlusPlus", "Wrathful++", 2)]
-# Growth per step in percent, as measured from Relentless to Wrathful.
-STAT_GROWTH = 20
-ARMOR_GROWTH = 7
-# Melee weapons grew by 15%, bows, guns and crossbows by 20%; all use 15% here.
-WEAPON_GROWTH = 15
+# Growth per step in percent: about half of what was measured from Relentless to
+# Wrathful (20% stats, 7% armor, 15% melee weapon DPS). The full step made bots,
+# healers above all, too hard for players in real gear.
+STAT_GROWTH = 10
+ARMOR_GROWTH = 4
+WEAPON_GROWTH = 8
 # Same order as enum class Season in src/ArenaBotStatsDefs.h.
 TIERS = SEASONS + [name for name, _, _ in IMAGINARY]
 MIN_ITEM_LEVEL = 187

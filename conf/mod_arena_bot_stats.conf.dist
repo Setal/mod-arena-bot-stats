@@ -35,8 +35,8 @@
 #                     3 - Deadly Gladiator (Season 5)
 #                     4 - Furious Gladiator (Season 6)
 #                     6 - Wrathful Gladiator (Season 8)
-#                     7 - Wrathful+  (imaginary: Wrathful stats +20%, armor +7%, weapon DPS +15%)
-#                     8 - Wrathful++ (imaginary: Wrathful stats +44%, armor +14%, weapon DPS +32%)
+#                     7 - Wrathful+  (imaginary: Wrathful stats +10%, armor +4%, weapon DPS +8%)
+#                     8 - Wrathful++ (imaginary: Wrathful stats +21%, armor +8%, weapon DPS +17%)
 #
 #    ArenaBotStats.RatingScaling
 #        Description: Raise the season by the rating of the bot's arena team, so higher rated teams

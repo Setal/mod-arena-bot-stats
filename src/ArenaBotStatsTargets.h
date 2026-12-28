@@ -755,222 +755,222 @@ namespace ArenaBotStats
         {{
             // WarriorDps
             { {{
-                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 3018 }, { ITEM_MOD_HIT_RATING, 144 },
-                { ITEM_MOD_CRIT_RATING, 1078 }, { ITEM_MOD_RESILIENCE_RATING, 1298 }, { ITEM_MOD_ATTACK_POWER, 1380 },
-                { STAT_ARMOR_BASE, 16666 },
+                { ITEM_MOD_STRENGTH, 1119 }, { ITEM_MOD_STAMINA, 2767 }, { ITEM_MOD_HIT_RATING, 132 },
+                { ITEM_MOD_CRIT_RATING, 988 }, { ITEM_MOD_RESILIENCE_RATING, 1190 }, { ITEM_MOD_ATTACK_POWER, 1265 },
+                { STAT_ARMOR_BASE, 16199 },
             }}, 7 },
             // WarriorProt
             { {{
-                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 3068 }, { ITEM_MOD_HIT_RATING, 144 },
-                { ITEM_MOD_CRIT_RATING, 1013 }, { ITEM_MOD_RESILIENCE_RATING, 1388 }, { ITEM_MOD_ATTACK_POWER, 1139 },
-                { STAT_ARMOR_BASE, 26351 },
+                { ITEM_MOD_STRENGTH, 1119 }, { ITEM_MOD_STAMINA, 2813 }, { ITEM_MOD_HIT_RATING, 132 },
+                { ITEM_MOD_CRIT_RATING, 928 }, { ITEM_MOD_RESILIENCE_RATING, 1273 }, { ITEM_MOD_ATTACK_POWER, 1044 },
+                { STAT_ARMOR_BASE, 25612 },
             }}, 7 },
             // DeathKnight
             { {{
-                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 2926 }, { ITEM_MOD_HIT_RATING, 144 },
-                { ITEM_MOD_CRIT_RATING, 1037 }, { ITEM_MOD_RESILIENCE_RATING, 1258 }, { ITEM_MOD_ATTACK_POWER, 1258 },
-                { STAT_ARMOR_BASE, 16666 },
+                { ITEM_MOD_STRENGTH, 1119 }, { ITEM_MOD_STAMINA, 2682 }, { ITEM_MOD_HIT_RATING, 132 },
+                { ITEM_MOD_CRIT_RATING, 950 }, { ITEM_MOD_RESILIENCE_RATING, 1153 }, { ITEM_MOD_ATTACK_POWER, 1153 },
+                { STAT_ARMOR_BASE, 16199 },
             }}, 7 },
             // PaladinRet
             { {{
-                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 2926 }, { ITEM_MOD_HIT_RATING, 144 },
-                { ITEM_MOD_CRIT_RATING, 1037 }, { ITEM_MOD_RESILIENCE_RATING, 1258 }, { ITEM_MOD_ATTACK_POWER, 1258 },
-                { STAT_ARMOR_BASE, 16666 },
+                { ITEM_MOD_STRENGTH, 1119 }, { ITEM_MOD_STAMINA, 2682 }, { ITEM_MOD_HIT_RATING, 132 },
+                { ITEM_MOD_CRIT_RATING, 950 }, { ITEM_MOD_RESILIENCE_RATING, 1153 }, { ITEM_MOD_ATTACK_POWER, 1153 },
+                { STAT_ARMOR_BASE, 16199 },
             }}, 7 },
             // PaladinProt
             { {{
-                { ITEM_MOD_STRENGTH, 1220 }, { ITEM_MOD_STAMINA, 2976 }, { ITEM_MOD_HIT_RATING, 144 },
-                { ITEM_MOD_CRIT_RATING, 972 }, { ITEM_MOD_RESILIENCE_RATING, 1348 }, { ITEM_MOD_ATTACK_POWER, 1016 },
-                { STAT_ARMOR_BASE, 26351 },
+                { ITEM_MOD_STRENGTH, 1119 }, { ITEM_MOD_STAMINA, 2728 }, { ITEM_MOD_HIT_RATING, 132 },
+                { ITEM_MOD_CRIT_RATING, 891 }, { ITEM_MOD_RESILIENCE_RATING, 1235 }, { ITEM_MOD_ATTACK_POWER, 932 },
+                { STAT_ARMOR_BASE, 25612 },
             }}, 7 },
             // PaladinHoly
             { {{
-                { ITEM_MOD_INTELLECT, 1018 }, { ITEM_MOD_STAMINA, 2238 }, { ITEM_MOD_CRIT_RATING, 682 },
-                { ITEM_MOD_RESILIENCE_RATING, 1284 }, { ITEM_MOD_MANA_REGENERATION, 263 },
-                { ITEM_MOD_SPELL_POWER, 2963 }, { STAT_ARMOR_BASE, 26351 },
+                { ITEM_MOD_INTELLECT, 933 }, { ITEM_MOD_STAMINA, 2052 }, { ITEM_MOD_CRIT_RATING, 625 },
+                { ITEM_MOD_RESILIENCE_RATING, 1177 }, { ITEM_MOD_MANA_REGENERATION, 241 },
+                { ITEM_MOD_SPELL_POWER, 2716 }, { STAT_ARMOR_BASE, 25612 },
             }}, 7 },
             // Rogue
             { {{
-                { ITEM_MOD_AGILITY, 1220 }, { ITEM_MOD_STAMINA, 2497 }, { ITEM_MOD_HIT_RATING, 144 },
-                { ITEM_MOD_CRIT_RATING, 1058 }, { ITEM_MOD_RESILIENCE_RATING, 1298 }, { ITEM_MOD_ATTACK_POWER, 2626 },
-                { STAT_ARMOR_BASE, 4339 },
+                { ITEM_MOD_AGILITY, 1119 }, { ITEM_MOD_STAMINA, 2289 }, { ITEM_MOD_HIT_RATING, 132 },
+                { ITEM_MOD_CRIT_RATING, 970 }, { ITEM_MOD_RESILIENCE_RATING, 1190 }, { ITEM_MOD_ATTACK_POWER, 2407 },
+                { STAT_ARMOR_BASE, 4217 },
             }}, 7 },
             // Hunter
             { {{
-                { ITEM_MOD_AGILITY, 878 }, { ITEM_MOD_INTELLECT, 668 }, { ITEM_MOD_STAMINA, 2539 },
-                { ITEM_MOD_HIT_RATING, 144 }, { ITEM_MOD_CRIT_RATING, 1078 }, { ITEM_MOD_RESILIENCE_RATING, 1298 },
-                { ITEM_MOD_ATTACK_POWER, 2952 }, { STAT_ARMOR_BASE, 9409 }, { STAT_ARMOR_BONUS, 54 },
+                { ITEM_MOD_AGILITY, 805 }, { ITEM_MOD_INTELLECT, 613 }, { ITEM_MOD_STAMINA, 2328 },
+                { ITEM_MOD_HIT_RATING, 132 }, { ITEM_MOD_CRIT_RATING, 988 }, { ITEM_MOD_RESILIENCE_RATING, 1190 },
+                { ITEM_MOD_ATTACK_POWER, 2706 }, { STAT_ARMOR_BASE, 9145 }, { STAT_ARMOR_BONUS, 52 },
             }}, 9 },
             // ShamanEle
             { {{
-                { ITEM_MOD_INTELLECT, 1018 }, { ITEM_MOD_STAMINA, 2233 }, { ITEM_MOD_HIT_RATING, 144 },
-                { ITEM_MOD_CRIT_RATING, 1063 }, { ITEM_MOD_RESILIENCE_RATING, 1284 }, { ITEM_MOD_SPELL_POWER, 2963 },
-                { STAT_ARMOR_BASE, 19093 },
+                { ITEM_MOD_INTELLECT, 933 }, { ITEM_MOD_STAMINA, 2047 }, { ITEM_MOD_HIT_RATING, 132 },
+                { ITEM_MOD_CRIT_RATING, 975 }, { ITEM_MOD_RESILIENCE_RATING, 1177 }, { ITEM_MOD_SPELL_POWER, 2716 },
+                { STAT_ARMOR_BASE, 18558 },
             }}, 7 },
             // ShamanEnh
             { {{
-                { ITEM_MOD_AGILITY, 878 }, { ITEM_MOD_INTELLECT, 668 }, { ITEM_MOD_STAMINA, 2405 },
-                { ITEM_MOD_HIT_RATING, 144 }, { ITEM_MOD_CRIT_RATING, 1018 }, { ITEM_MOD_RESILIENCE_RATING, 1258 },
-                { ITEM_MOD_ATTACK_POWER, 2736 }, { STAT_ARMOR_BASE, 9409 },
+                { ITEM_MOD_AGILITY, 805 }, { ITEM_MOD_INTELLECT, 613 }, { ITEM_MOD_STAMINA, 2204 },
+                { ITEM_MOD_HIT_RATING, 132 }, { ITEM_MOD_CRIT_RATING, 933 }, { ITEM_MOD_RESILIENCE_RATING, 1153 },
+                { ITEM_MOD_ATTACK_POWER, 2508 }, { STAT_ARMOR_BASE, 9145 },
             }}, 8 },
             // ShamanResto
             { {{
-                { ITEM_MOD_INTELLECT, 1018 }, { ITEM_MOD_STAMINA, 2233 }, { ITEM_MOD_CRIT_RATING, 144 },
-                { ITEM_MOD_RESILIENCE_RATING, 1284 }, { ITEM_MOD_MANA_REGENERATION, 530 },
-                { ITEM_MOD_SPELL_POWER, 2963 }, { STAT_ARMOR_BASE, 19093 },
+                { ITEM_MOD_INTELLECT, 933 }, { ITEM_MOD_STAMINA, 2047 }, { ITEM_MOD_CRIT_RATING, 132 },
+                { ITEM_MOD_RESILIENCE_RATING, 1177 }, { ITEM_MOD_MANA_REGENERATION, 486 },
+                { ITEM_MOD_SPELL_POWER, 2716 }, { STAT_ARMOR_BASE, 18558 },
             }}, 7 },
             // DruidBalance
             { {{
-                { ITEM_MOD_INTELLECT, 1014 }, { ITEM_MOD_STAMINA, 2278 }, { ITEM_MOD_HIT_RATING, 289 },
-                { ITEM_MOD_CRIT_RATING, 926 }, { ITEM_MOD_RESILIENCE_RATING, 1292 }, { ITEM_MOD_SPELL_POWER, 2833 },
-                { STAT_ARMOR_BASE, 4339 },
+                { ITEM_MOD_INTELLECT, 930 }, { ITEM_MOD_STAMINA, 2088 }, { ITEM_MOD_HIT_RATING, 265 },
+                { ITEM_MOD_CRIT_RATING, 849 }, { ITEM_MOD_RESILIENCE_RATING, 1185 }, { ITEM_MOD_SPELL_POWER, 2597 },
+                { STAT_ARMOR_BASE, 4217 },
             }}, 7 },
             // DruidFeral
             { {{
-                { ITEM_MOD_AGILITY, 1396 }, { ITEM_MOD_STAMINA, 2447 }, { ITEM_MOD_HIT_RATING, 144 },
-                { ITEM_MOD_CRIT_RATING, 1037 }, { ITEM_MOD_RESILIENCE_RATING, 1277 }, { ITEM_MOD_ATTACK_POWER, 2208 },
-                { STAT_ARMOR_BASE, 4339 },
+                { ITEM_MOD_AGILITY, 1279 }, { ITEM_MOD_STAMINA, 2243 }, { ITEM_MOD_HIT_RATING, 132 },
+                { ITEM_MOD_CRIT_RATING, 950 }, { ITEM_MOD_RESILIENCE_RATING, 1170 }, { ITEM_MOD_ATTACK_POWER, 2024 },
+                { STAT_ARMOR_BASE, 4217 },
             }}, 7 },
             // DruidResto
             { {{
-                { ITEM_MOD_INTELLECT, 1014 }, { ITEM_MOD_SPIRIT, 1070 }, { ITEM_MOD_STAMINA, 2278 },
-                { ITEM_MOD_CRIT_RATING, 144 }, { ITEM_MOD_RESILIENCE_RATING, 1291 }, { ITEM_MOD_SPELL_POWER, 2833 },
-                { STAT_ARMOR_BASE, 4339 },
+                { ITEM_MOD_INTELLECT, 930 }, { ITEM_MOD_SPIRIT, 981 }, { ITEM_MOD_STAMINA, 2088 },
+                { ITEM_MOD_CRIT_RATING, 132 }, { ITEM_MOD_RESILIENCE_RATING, 1184 }, { ITEM_MOD_SPELL_POWER, 2597 },
+                { STAT_ARMOR_BASE, 4217 },
             }}, 7 },
             // PriestShadow
             { {{
-                { ITEM_MOD_INTELLECT, 1045 }, { ITEM_MOD_STAMINA, 2347 }, { ITEM_MOD_HIT_RATING, 289 },
-                { ITEM_MOD_CRIT_RATING, 926 }, { ITEM_MOD_RESILIENCE_RATING, 1333 }, { ITEM_MOD_SPELL_POWER, 2905 },
-                { ITEM_MOD_SPELL_PENETRATION, 52 }, { STAT_ARMOR_BASE, 2397 },
+                { ITEM_MOD_INTELLECT, 958 }, { ITEM_MOD_STAMINA, 2152 }, { ITEM_MOD_HIT_RATING, 265 },
+                { ITEM_MOD_CRIT_RATING, 849 }, { ITEM_MOD_RESILIENCE_RATING, 1222 }, { ITEM_MOD_SPELL_POWER, 2663 },
+                { ITEM_MOD_SPELL_PENETRATION, 47 }, { STAT_ARMOR_BASE, 2330 },
             }}, 8 },
             // PriestHeal
             { {{
-                { ITEM_MOD_INTELLECT, 1045 }, { ITEM_MOD_SPIRIT, 1111 }, { ITEM_MOD_STAMINA, 2347 },
-                { ITEM_MOD_CRIT_RATING, 144 }, { ITEM_MOD_RESILIENCE_RATING, 1332 }, { ITEM_MOD_SPELL_POWER, 2905 },
-                { STAT_ARMOR_BASE, 2397 },
+                { ITEM_MOD_INTELLECT, 958 }, { ITEM_MOD_SPIRIT, 1019 }, { ITEM_MOD_STAMINA, 2152 },
+                { ITEM_MOD_CRIT_RATING, 132 }, { ITEM_MOD_RESILIENCE_RATING, 1221 }, { ITEM_MOD_SPELL_POWER, 2663 },
+                { STAT_ARMOR_BASE, 2330 },
             }}, 7 },
             // Mage
             { {{
-                { ITEM_MOD_INTELLECT, 1045 }, { ITEM_MOD_STAMINA, 2347 }, { ITEM_MOD_HIT_RATING, 289 },
-                { ITEM_MOD_CRIT_RATING, 926 }, { ITEM_MOD_RESILIENCE_RATING, 1333 }, { ITEM_MOD_SPELL_POWER, 2905 },
-                { ITEM_MOD_SPELL_PENETRATION, 52 }, { STAT_ARMOR_BASE, 2397 },
+                { ITEM_MOD_INTELLECT, 958 }, { ITEM_MOD_STAMINA, 2152 }, { ITEM_MOD_HIT_RATING, 265 },
+                { ITEM_MOD_CRIT_RATING, 849 }, { ITEM_MOD_RESILIENCE_RATING, 1222 }, { ITEM_MOD_SPELL_POWER, 2663 },
+                { ITEM_MOD_SPELL_PENETRATION, 47 }, { STAT_ARMOR_BASE, 2330 },
             }}, 8 },
             // Warlock
             { {{
-                { ITEM_MOD_INTELLECT, 1045 }, { ITEM_MOD_STAMINA, 2347 }, { ITEM_MOD_HIT_RATING, 289 },
-                { ITEM_MOD_CRIT_RATING, 926 }, { ITEM_MOD_RESILIENCE_RATING, 1333 }, { ITEM_MOD_SPELL_POWER, 2905 },
-                { ITEM_MOD_SPELL_PENETRATION, 52 }, { STAT_ARMOR_BASE, 2397 },
+                { ITEM_MOD_INTELLECT, 958 }, { ITEM_MOD_STAMINA, 2152 }, { ITEM_MOD_HIT_RATING, 265 },
+                { ITEM_MOD_CRIT_RATING, 849 }, { ITEM_MOD_RESILIENCE_RATING, 1222 }, { ITEM_MOD_SPELL_POWER, 2663 },
+                { ITEM_MOD_SPELL_PENETRATION, 47 }, { STAT_ARMOR_BASE, 2330 },
             }}, 8 },
         }},
         // Wrathful++ (imaginary: raised Wrathful totals)
         {{
             // WarriorDps
             { {{
-                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3622 }, { ITEM_MOD_HIT_RATING, 173 },
-                { ITEM_MOD_CRIT_RATING, 1293 }, { ITEM_MOD_RESILIENCE_RATING, 1558 }, { ITEM_MOD_ATTACK_POWER, 1656 },
-                { STAT_ARMOR_BASE, 17833 },
+                { ITEM_MOD_STRENGTH, 1231 }, { ITEM_MOD_STAMINA, 3043 }, { ITEM_MOD_HIT_RATING, 145 },
+                { ITEM_MOD_CRIT_RATING, 1087 }, { ITEM_MOD_RESILIENCE_RATING, 1309 }, { ITEM_MOD_ATTACK_POWER, 1392 },
+                { STAT_ARMOR_BASE, 16847 },
             }}, 7 },
             // WarriorProt
             { {{
-                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3682 }, { ITEM_MOD_HIT_RATING, 173 },
-                { ITEM_MOD_CRIT_RATING, 1215 }, { ITEM_MOD_RESILIENCE_RATING, 1666 }, { ITEM_MOD_ATTACK_POWER, 1367 },
-                { STAT_ARMOR_BASE, 28195 },
+                { ITEM_MOD_STRENGTH, 1231 }, { ITEM_MOD_STAMINA, 3094 }, { ITEM_MOD_HIT_RATING, 145 },
+                { ITEM_MOD_CRIT_RATING, 1021 }, { ITEM_MOD_RESILIENCE_RATING, 1400 }, { ITEM_MOD_ATTACK_POWER, 1148 },
+                { STAT_ARMOR_BASE, 26637 },
             }}, 7 },
             // DeathKnight
             { {{
-                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3511 }, { ITEM_MOD_HIT_RATING, 173 },
-                { ITEM_MOD_CRIT_RATING, 1244 }, { ITEM_MOD_RESILIENCE_RATING, 1509 }, { ITEM_MOD_ATTACK_POWER, 1509 },
-                { STAT_ARMOR_BASE, 17833 },
+                { ITEM_MOD_STRENGTH, 1231 }, { ITEM_MOD_STAMINA, 2950 }, { ITEM_MOD_HIT_RATING, 145 },
+                { ITEM_MOD_CRIT_RATING, 1045 }, { ITEM_MOD_RESILIENCE_RATING, 1268 }, { ITEM_MOD_ATTACK_POWER, 1268 },
+                { STAT_ARMOR_BASE, 16847 },
             }}, 7 },
             // PaladinRet
             { {{
-                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3511 }, { ITEM_MOD_HIT_RATING, 173 },
-                { ITEM_MOD_CRIT_RATING, 1244 }, { ITEM_MOD_RESILIENCE_RATING, 1509 }, { ITEM_MOD_ATTACK_POWER, 1509 },
-                { STAT_ARMOR_BASE, 17833 },
+                { ITEM_MOD_STRENGTH, 1231 }, { ITEM_MOD_STAMINA, 2950 }, { ITEM_MOD_HIT_RATING, 145 },
+                { ITEM_MOD_CRIT_RATING, 1045 }, { ITEM_MOD_RESILIENCE_RATING, 1268 }, { ITEM_MOD_ATTACK_POWER, 1268 },
+                { STAT_ARMOR_BASE, 16847 },
             }}, 7 },
             // PaladinProt
             { {{
-                { ITEM_MOD_STRENGTH, 1464 }, { ITEM_MOD_STAMINA, 3571 }, { ITEM_MOD_HIT_RATING, 173 },
-                { ITEM_MOD_CRIT_RATING, 1166 }, { ITEM_MOD_RESILIENCE_RATING, 1617 }, { ITEM_MOD_ATTACK_POWER, 1220 },
-                { STAT_ARMOR_BASE, 28195 },
+                { ITEM_MOD_STRENGTH, 1231 }, { ITEM_MOD_STAMINA, 3001 }, { ITEM_MOD_HIT_RATING, 145 },
+                { ITEM_MOD_CRIT_RATING, 980 }, { ITEM_MOD_RESILIENCE_RATING, 1359 }, { ITEM_MOD_ATTACK_POWER, 1025 },
+                { STAT_ARMOR_BASE, 26637 },
             }}, 7 },
             // PaladinHoly
             { {{
-                { ITEM_MOD_INTELLECT, 1221 }, { ITEM_MOD_STAMINA, 2686 }, { ITEM_MOD_CRIT_RATING, 818 },
-                { ITEM_MOD_RESILIENCE_RATING, 1541 }, { ITEM_MOD_MANA_REGENERATION, 315 },
-                { ITEM_MOD_SPELL_POWER, 3555 }, { STAT_ARMOR_BASE, 28195 },
+                { ITEM_MOD_INTELLECT, 1026 }, { ITEM_MOD_STAMINA, 2257 }, { ITEM_MOD_CRIT_RATING, 687 },
+                { ITEM_MOD_RESILIENCE_RATING, 1295 }, { ITEM_MOD_MANA_REGENERATION, 265 },
+                { ITEM_MOD_SPELL_POWER, 2987 }, { STAT_ARMOR_BASE, 26637 },
             }}, 7 },
             // Rogue
             { {{
-                { ITEM_MOD_AGILITY, 1464 }, { ITEM_MOD_STAMINA, 2997 }, { ITEM_MOD_HIT_RATING, 173 },
-                { ITEM_MOD_CRIT_RATING, 1270 }, { ITEM_MOD_RESILIENCE_RATING, 1558 }, { ITEM_MOD_ATTACK_POWER, 3151 },
-                { STAT_ARMOR_BASE, 4643 },
+                { ITEM_MOD_AGILITY, 1231 }, { ITEM_MOD_STAMINA, 2518 }, { ITEM_MOD_HIT_RATING, 145 },
+                { ITEM_MOD_CRIT_RATING, 1067 }, { ITEM_MOD_RESILIENCE_RATING, 1309 }, { ITEM_MOD_ATTACK_POWER, 2647 },
+                { STAT_ARMOR_BASE, 4386 },
             }}, 7 },
             // Hunter
             { {{
-                { ITEM_MOD_AGILITY, 1054 }, { ITEM_MOD_INTELLECT, 802 }, { ITEM_MOD_STAMINA, 3047 },
-                { ITEM_MOD_HIT_RATING, 173 }, { ITEM_MOD_CRIT_RATING, 1293 }, { ITEM_MOD_RESILIENCE_RATING, 1558 },
-                { ITEM_MOD_ATTACK_POWER, 3542 }, { STAT_ARMOR_BASE, 10067 }, { STAT_ARMOR_BONUS, 57 },
+                { ITEM_MOD_AGILITY, 886 }, { ITEM_MOD_INTELLECT, 674 }, { ITEM_MOD_STAMINA, 2560 },
+                { ITEM_MOD_HIT_RATING, 145 }, { ITEM_MOD_CRIT_RATING, 1087 }, { ITEM_MOD_RESILIENCE_RATING, 1309 },
+                { ITEM_MOD_ATTACK_POWER, 2977 }, { STAT_ARMOR_BASE, 9511 }, { STAT_ARMOR_BONUS, 54 },
             }}, 9 },
             // ShamanEle
             { {{
-                { ITEM_MOD_INTELLECT, 1221 }, { ITEM_MOD_STAMINA, 2680 }, { ITEM_MOD_HIT_RATING, 173 },
-                { ITEM_MOD_CRIT_RATING, 1276 }, { ITEM_MOD_RESILIENCE_RATING, 1541 }, { ITEM_MOD_SPELL_POWER, 3555 },
-                { STAT_ARMOR_BASE, 20430 },
+                { ITEM_MOD_INTELLECT, 1026 }, { ITEM_MOD_STAMINA, 2252 }, { ITEM_MOD_HIT_RATING, 145 },
+                { ITEM_MOD_CRIT_RATING, 1072 }, { ITEM_MOD_RESILIENCE_RATING, 1295 }, { ITEM_MOD_SPELL_POWER, 2987 },
+                { STAT_ARMOR_BASE, 19300 },
             }}, 7 },
             // ShamanEnh
             { {{
-                { ITEM_MOD_AGILITY, 1054 }, { ITEM_MOD_INTELLECT, 802 }, { ITEM_MOD_STAMINA, 2886 },
-                { ITEM_MOD_HIT_RATING, 173 }, { ITEM_MOD_CRIT_RATING, 1221 }, { ITEM_MOD_RESILIENCE_RATING, 1509 },
-                { ITEM_MOD_ATTACK_POWER, 3283 }, { STAT_ARMOR_BASE, 10067 },
+                { ITEM_MOD_AGILITY, 886 }, { ITEM_MOD_INTELLECT, 674 }, { ITEM_MOD_STAMINA, 2425 },
+                { ITEM_MOD_HIT_RATING, 145 }, { ITEM_MOD_CRIT_RATING, 1026 }, { ITEM_MOD_RESILIENCE_RATING, 1268 },
+                { ITEM_MOD_ATTACK_POWER, 2759 }, { STAT_ARMOR_BASE, 9511 },
             }}, 8 },
             // ShamanResto
             { {{
-                { ITEM_MOD_INTELLECT, 1221 }, { ITEM_MOD_STAMINA, 2680 }, { ITEM_MOD_CRIT_RATING, 173 },
-                { ITEM_MOD_RESILIENCE_RATING, 1541 }, { ITEM_MOD_MANA_REGENERATION, 636 },
-                { ITEM_MOD_SPELL_POWER, 3555 }, { STAT_ARMOR_BASE, 20430 },
+                { ITEM_MOD_INTELLECT, 1026 }, { ITEM_MOD_STAMINA, 2252 }, { ITEM_MOD_CRIT_RATING, 145 },
+                { ITEM_MOD_RESILIENCE_RATING, 1295 }, { ITEM_MOD_MANA_REGENERATION, 535 },
+                { ITEM_MOD_SPELL_POWER, 2987 }, { STAT_ARMOR_BASE, 19300 },
             }}, 7 },
             // DruidBalance
             { {{
-                { ITEM_MOD_INTELLECT, 1217 }, { ITEM_MOD_STAMINA, 2733 }, { ITEM_MOD_HIT_RATING, 347 },
-                { ITEM_MOD_CRIT_RATING, 1112 }, { ITEM_MOD_RESILIENCE_RATING, 1551 }, { ITEM_MOD_SPELL_POWER, 3400 },
-                { STAT_ARMOR_BASE, 4643 },
+                { ITEM_MOD_INTELLECT, 1022 }, { ITEM_MOD_STAMINA, 2297 }, { ITEM_MOD_HIT_RATING, 292 },
+                { ITEM_MOD_CRIT_RATING, 934 }, { ITEM_MOD_RESILIENCE_RATING, 1303 }, { ITEM_MOD_SPELL_POWER, 2857 },
+                { STAT_ARMOR_BASE, 4386 },
             }}, 7 },
             // DruidFeral
             { {{
-                { ITEM_MOD_AGILITY, 1675 }, { ITEM_MOD_STAMINA, 2936 }, { ITEM_MOD_HIT_RATING, 173 },
-                { ITEM_MOD_CRIT_RATING, 1244 }, { ITEM_MOD_RESILIENCE_RATING, 1532 }, { ITEM_MOD_ATTACK_POWER, 2650 },
-                { STAT_ARMOR_BASE, 4643 },
+                { ITEM_MOD_AGILITY, 1407 }, { ITEM_MOD_STAMINA, 2467 }, { ITEM_MOD_HIT_RATING, 145 },
+                { ITEM_MOD_CRIT_RATING, 1045 }, { ITEM_MOD_RESILIENCE_RATING, 1287 }, { ITEM_MOD_ATTACK_POWER, 2226 },
+                { STAT_ARMOR_BASE, 4386 },
             }}, 7 },
             // DruidResto
             { {{
-                { ITEM_MOD_INTELLECT, 1217 }, { ITEM_MOD_SPIRIT, 1284 }, { ITEM_MOD_STAMINA, 2733 },
-                { ITEM_MOD_CRIT_RATING, 173 }, { ITEM_MOD_RESILIENCE_RATING, 1549 }, { ITEM_MOD_SPELL_POWER, 3400 },
-                { STAT_ARMOR_BASE, 4643 },
+                { ITEM_MOD_INTELLECT, 1022 }, { ITEM_MOD_SPIRIT, 1079 }, { ITEM_MOD_STAMINA, 2297 },
+                { ITEM_MOD_CRIT_RATING, 145 }, { ITEM_MOD_RESILIENCE_RATING, 1302 }, { ITEM_MOD_SPELL_POWER, 2857 },
+                { STAT_ARMOR_BASE, 4386 },
             }}, 7 },
             // PriestShadow
             { {{
-                { ITEM_MOD_INTELLECT, 1254 }, { ITEM_MOD_STAMINA, 2817 }, { ITEM_MOD_HIT_RATING, 347 },
-                { ITEM_MOD_CRIT_RATING, 1112 }, { ITEM_MOD_RESILIENCE_RATING, 1600 }, { ITEM_MOD_SPELL_POWER, 3486 },
-                { ITEM_MOD_SPELL_PENETRATION, 62 }, { STAT_ARMOR_BASE, 2565 },
+                { ITEM_MOD_INTELLECT, 1054 }, { ITEM_MOD_STAMINA, 2367 }, { ITEM_MOD_HIT_RATING, 292 },
+                { ITEM_MOD_CRIT_RATING, 934 }, { ITEM_MOD_RESILIENCE_RATING, 1344 }, { ITEM_MOD_SPELL_POWER, 2929 },
+                { ITEM_MOD_SPELL_PENETRATION, 52 }, { STAT_ARMOR_BASE, 2423 },
             }}, 8 },
             // PriestHeal
             { {{
-                { ITEM_MOD_INTELLECT, 1254 }, { ITEM_MOD_SPIRIT, 1333 }, { ITEM_MOD_STAMINA, 2817 },
-                { ITEM_MOD_CRIT_RATING, 173 }, { ITEM_MOD_RESILIENCE_RATING, 1598 }, { ITEM_MOD_SPELL_POWER, 3486 },
-                { STAT_ARMOR_BASE, 2565 },
+                { ITEM_MOD_INTELLECT, 1054 }, { ITEM_MOD_SPIRIT, 1120 }, { ITEM_MOD_STAMINA, 2367 },
+                { ITEM_MOD_CRIT_RATING, 145 }, { ITEM_MOD_RESILIENCE_RATING, 1343 }, { ITEM_MOD_SPELL_POWER, 2929 },
+                { STAT_ARMOR_BASE, 2423 },
             }}, 7 },
             // Mage
             { {{
-                { ITEM_MOD_INTELLECT, 1254 }, { ITEM_MOD_STAMINA, 2817 }, { ITEM_MOD_HIT_RATING, 347 },
-                { ITEM_MOD_CRIT_RATING, 1112 }, { ITEM_MOD_RESILIENCE_RATING, 1600 }, { ITEM_MOD_SPELL_POWER, 3486 },
-                { ITEM_MOD_SPELL_PENETRATION, 62 }, { STAT_ARMOR_BASE, 2565 },
+                { ITEM_MOD_INTELLECT, 1054 }, { ITEM_MOD_STAMINA, 2367 }, { ITEM_MOD_HIT_RATING, 292 },
+                { ITEM_MOD_CRIT_RATING, 934 }, { ITEM_MOD_RESILIENCE_RATING, 1344 }, { ITEM_MOD_SPELL_POWER, 2929 },
+                { ITEM_MOD_SPELL_PENETRATION, 52 }, { STAT_ARMOR_BASE, 2423 },
             }}, 8 },
             // Warlock
             { {{
-                { ITEM_MOD_INTELLECT, 1254 }, { ITEM_MOD_STAMINA, 2817 }, { ITEM_MOD_HIT_RATING, 347 },
-                { ITEM_MOD_CRIT_RATING, 1112 }, { ITEM_MOD_RESILIENCE_RATING, 1600 }, { ITEM_MOD_SPELL_POWER, 3486 },
-                { ITEM_MOD_SPELL_PENETRATION, 62 }, { STAT_ARMOR_BASE, 2565 },
+                { ITEM_MOD_INTELLECT, 1054 }, { ITEM_MOD_STAMINA, 2367 }, { ITEM_MOD_HIT_RATING, 292 },
+                { ITEM_MOD_CRIT_RATING, 934 }, { ITEM_MOD_RESILIENCE_RATING, 1344 }, { ITEM_MOD_SPELL_POWER, 2929 },
+                { ITEM_MOD_SPELL_PENETRATION, 52 }, { STAT_ARMOR_BASE, 2423 },
             }}, 8 },
         }},
     }};
@@ -984,8 +984,8 @@ namespace ArenaBotStats
         {{ 178.85f, 232.64f, 187.00f, 232.63f, 232.50f }}, // Furious
         {{ 196.54f, 255.69f, 212.33f, 255.53f, 255.75f }}, // Relentless
         {{ 226.54f, 294.58f, 255.17f, 294.74f, 294.50f }}, // Wrathful
-        {{ 260.52f, 338.77f, 293.45f, 338.95f, 338.68f }}, // Wrathful+ (imaginary: raised Wrathful totals)
-        {{ 299.60f, 389.58f, 337.46f, 389.79f, 389.48f }}, // Wrathful++ (imaginary: raised Wrathful totals)
+        {{ 244.66f, 318.15f, 275.58f, 318.32f, 318.06f }}, // Wrathful+ (imaginary: raised Wrathful totals)
+        {{ 264.24f, 343.60f, 297.63f, 343.78f, 343.50f }}, // Wrathful++ (imaginary: raised Wrathful totals)
     }};
 }
 
